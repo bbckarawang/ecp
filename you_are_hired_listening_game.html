@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You are Hired — Workplace Listening Challenge</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- QRCode.js via CDN for Projector QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- SheetJS (XLSX) via CDN for Instant Spreadsheet Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle Soundwave Animation */
+    @keyframes pulseBar {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: pulseBar 0.85s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .wave-paused .wave-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.25);
+    }
+
+    /* Reveal Pop Animation */
+    @keyframes revealPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-reveal {
+      animation: revealPop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Global Notification Toast (Replaces alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Minimalist Header -->
+  <header class="w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
+          <i data-lucide="headphones" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg">You are Hired</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Listening Lab
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Workplace Vocabulary • Basic Level</p>
+        </div>
+      </div>
+
+      <div id="header-actions" class="flex items-center gap-2">
+        <!-- Dynamically populated based on active mode -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: LANDING / MODE SELECTION SCREEN                   -->
+    <!-- ========================================================= -->
+    <section id="view-landing" class="flex-1 flex flex-col items-center justify-center max-w-3xl mx-auto w-full text-center py-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs text-xs font-medium text-slate-600 mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Interactive Classroom Listening Session • 10 Words
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-4">
+        You are <span class="text-indigo-600">Hired</span>
+      </h1>
+      <p class="text-slate-600 text-base sm:text-lg max-w-xl mb-10 leading-relaxed">
+        Listen carefully to the AI coach pronouncing workplace vocabulary at three speeds, spell each word accurately, and submit your answers.
+      </p>
+
+      <!-- Mode Selection Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full text-left">
+        <!-- Coach Mode Card -->
+        <button onclick="openCoachAuthModal()" class="group relative bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 hover:border-indigo-500 shadow-xs hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-200 flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors flex items-center justify-center">
+                <i data-lucide="presentation" class="w-6 h-6"></i>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i> Password
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">Coach Mode</h2>
+            <p class="text-sm text-slate-500 leading-relaxed mb-6">
+              Projector control panel. Display the student QR code, play 3-speed AI audio (Fast, Normal, Slow), and reveal answers word by word.
+            </p>
+          </div>
+          <div class="flex items-center text-sm font-semibold text-indigo-600 group-hover:translate-x-1 transition-transform">
+            Launch Projector View <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+          </div>
+        </button>
+
+        <!-- Student Mode Card -->
+        <button onclick="enterStudentMode()" class="group relative bg-white rounded-2xl p-6 sm:p-7 border border-slate-200 hover:border-emerald-500 shadow-xs hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-200 flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors flex items-center justify-center">
+                <i data-lucide="smartphone" class="w-6 h-6"></i>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700">
+                Student Sheet
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">Student Mode</h2>
+            <p class="text-sm text-slate-500 leading-relaxed mb-6">
+              Enter your name, listen to the words played by your coach, type your answers in slots 1–10, and record them in the spreadsheet.
+            </p>
+          </div>
+          <div class="flex items-center text-sm font-semibold text-emerald-600 group-hover:translate-x-1 transition-transform">
+            Open Answer Sheet <i data-lucide="arrow-right" class="w-4 h-4 ml-1.5"></i>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: COACH MODE (PROJECTOR DASHBOARD)                  -->
+    <!-- ========================================================= -->
+    <section id="view-coach" class="hidden flex-1 flex flex-col gap-6">
+
+      <!-- Top Number Stepper (1 to 10) -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">
+          <i data-lucide="list-ordered" class="w-4 h-4 text-indigo-500"></i>
+          <span>Word Selector</span>
+        </div>
+        <div id="coach-stepper" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+          <!-- Pills 1-10 rendered via JS -->
+        </div>
+        <div class="hidden lg:flex items-center gap-2 text-xs text-slate-500">
+          <span id="revealed-count-badge" class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">0 / 10 Revealed</span>
+        </div>
+      </div>
+
+      <!-- Main Grid: Audio Stage (Left/Center) + QR & Spreadsheet Panel (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+        <!-- Left 8 Cols: Main Projector Stage -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+
+          <!-- Stage Header -->
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span id="stage-word-badge" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-sm tracking-wide shadow-xs">
+                WORD 01 OF 10
+              </span>
+              <span class="text-xs sm:text-sm font-medium text-slate-400">Theme: You are Hired</span>
+            </div>
+
+            <!-- Voice Selector (Compact) -->
+            <div class="flex items-center gap-2">
+              <i data-lucide="volume-2" class="w-4 h-4 text-slate-400 hidden sm:inline"></i>
+              <select id="voice-select" onchange="onVoiceChange()" aria-label="Select AI Female Voice" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 font-medium focus:outline-none focus:border-indigo-500 max-w-[165px] sm:max-w-[210px] truncate">
+                <option value="">Loading AI Female Voice...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Center Stage: Hidden Audio Prompt OR Revealed Answer -->
+          <div class="my-8 sm:my-10 flex flex-col items-center justify-center text-center min-h-[210px]">
+
+            <!-- Hidden State (Listening Mode) -->
+            <div id="stage-hidden-state" class="flex flex-col items-center">
+              <!-- Animated Equalizer Bars -->
+              <div id="audio-visualizer" class="wave-paused flex items-center justify-center gap-1.5 h-16 mb-6">
+                <div class="wave-bar w-2 h-8 bg-indigo-400 rounded-full" style="animation-delay: 0.0s"></div>
+                <div class="wave-bar w-2 h-14 bg-indigo-500 rounded-full" style="animation-delay: 0.15s"></div>
+                <div class="wave-bar w-2 h-16 bg-indigo-600 rounded-full" style="animation-delay: 0.3s"></div>
+                <div class="wave-bar w-2 h-12 bg-indigo-500 rounded-full" style="animation-delay: 0.45s"></div>
+                <div class="wave-bar w-2 h-16 bg-indigo-600 rounded-full" style="animation-delay: 0.6s"></div>
+                <div class="wave-bar w-2 h-10 bg-indigo-400 rounded-full" style="animation-delay: 0.75s"></div>
+                <div class="wave-bar w-2 h-14 bg-indigo-500 rounded-full" style="animation-delay: 0.2s"></div>
+              </div>
+
+              <h2 class="text-2xl sm:text-4xl font-bold text-slate-800 tracking-tight mb-2">
+                Listen & Type Word #<span id="stage-prompt-num">1</span>
+              </h2>
+              <p id="playback-status-text" class="text-sm sm:text-base text-slate-500 max-w-md">
+                Press <strong class="text-slate-700">Play 3x Sequence</strong> to pronounce the word at Fast, Normal, and Slow speeds.
+              </p>
+            </div>
+
+            <!-- Revealed State (Answer Check Mode) -->
+            <div id="stage-revealed-state" class="hidden animate-reveal flex flex-col items-center max-w-xl">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold uppercase tracking-wider mb-4">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Correct Spelling Revealed
+              </span>
+              <div id="revealed-word-text" class="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight mb-2 select-all">
+                reliable
+              </div>
+              <div id="revealed-phonetic-text" class="font-mono text-sm sm:text-base text-indigo-600 font-medium mb-5">
+                /rɪˈlaɪ.ə.bəl/ • adjective
+              </div>
+              <div class="bg-slate-50 border border-slate-200/80 rounded-2xl px-5 py-3.5 text-sm sm:text-base text-slate-700 italic">
+                "<span id="revealed-example-text">A reliable employee always finishes tasks on time.</span>"
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Speed Indicators (1. Fast -> 2. Normal -> 3. Slow) -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
+            <button onclick="playSingleSpeed(0)" id="speed-pill-0" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3 px-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 transition-all cursor-pointer">
+              <span class="w-6 h-6 rounded-full bg-white border border-slate-200 text-xs font-bold flex items-center justify-center text-slate-700 speed-num">1</span>
+              <div class="text-center sm:text-left">
+                <div class="text-xs sm:text-sm font-bold text-slate-800">Fast Speed</div>
+                <div class="text-[11px] text-slate-500">1.30x • 1st Play</div>
+              </div>
+            </button>
+
+            <button onclick="playSingleSpeed(1)" id="speed-pill-1" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3 px-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 transition-all cursor-pointer">
+              <span class="w-6 h-6 rounded-full bg-white border border-slate-200 text-xs font-bold flex items-center justify-center text-slate-700 speed-num">2</span>
+              <div class="text-center sm:text-left">
+                <div class="text-xs sm:text-sm font-bold text-slate-800">Normal Speed</div>
+                <div class="text-[11px] text-slate-500">0.95x • 2nd Play</div>
+              </div>
+            </button>
+
+            <button onclick="playSingleSpeed(2)" id="speed-pill-2" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5 py-3 px-3 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-indigo-50 hover:border-indigo-300 transition-all cursor-pointer">
+              <span class="w-6 h-6 rounded-full bg-white border border-slate-200 text-xs font-bold flex items-center justify-center text-slate-700 speed-num">3</span>
+              <div class="text-center sm:text-left">
+                <div class="text-xs sm:text-sm font-bold text-slate-800">Slow Speed</div>
+                <div class="text-[11px] text-slate-500">0.62x • 3rd Play</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Primary Action Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <!-- Prev / Next -->
+            <div class="flex items-center gap-2">
+              <button onclick="prevWord()" id="btn-prev-word" class="px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm flex items-center gap-1.5 transition-colors cursor-pointer">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+              </button>
+              <button onclick="nextWord()" id="btn-next-word" class="px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-sm flex items-center gap-1.5 transition-colors cursor-pointer">
+                Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Play 3x + Reveal Word -->
+            <div class="flex flex-wrap items-center gap-2.5 flex-1 sm:flex-initial justify-end">
+              <button onclick="togglePlaySequence()" id="btn-play-sequence" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-200 flex items-center gap-2 transition-all cursor-pointer">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span>Play 3x Sequence</span>
+              </button>
+
+              <button onclick="toggleRevealWord()" id="btn-reveal-word" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm shadow-emerald-200 flex items-center gap-2 transition-all cursor-pointer">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>Reveal Word</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right 4 Cols: Projector QR Code & Spreadsheet Sync Card -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+
+          <!-- QR Code Card for Projector -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 flex flex-col items-center text-center">
+            <div class="w-full flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="qr-code" class="w-4 h-4 text-indigo-600"></i> Student Scan
+              </span>
+              <button onclick="openQrZoomModal()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 bg-indigo-50 px-2.5 py-1 rounded-lg cursor-pointer">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Zoom QR
+              </button>
+            </div>
+
+            <!-- QR Container -->
+            <div onclick="openQrZoomModal()" title="Click to enlarge for projector" class="p-3.5 bg-white rounded-2xl border-2 border-dashed border-slate-200 hover:border-indigo-400 transition-colors cursor-pointer my-2">
+              <div id="coach-qrcode" class="flex items-center justify-center"></div>
+            </div>
+
+            <p class="text-xs text-slate-500 mt-2 mb-3 leading-relaxed">
+              Students scan this QR code on the projector to open their answer sheet directly.
+            </p>
+
+            <div class="w-full flex items-center gap-2">
+              <input id="student-share-url" type="text" readonly class="flex-1 text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-600 focus:outline-none" />
+              <button onclick="copyStudentLink()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+            </div>
+          </div>
+
+          <!-- Spreadsheet Connection & Records Card -->
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 flex flex-col justify-between flex-1">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i> Spreadsheet Sync
+                </span>
+                <span id="sheet-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                  Local + Excel Ready
+                </span>
+              </div>
+
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                Connect a Google Sheet so every student's submission is automatically recorded in one cloud spreadsheet, or export local responses to Excel.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <button onclick="openSheetSetupModal()" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50 hover:bg-indigo-50/50 text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                <i data-lucide="link" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span id="btn-sheet-setup-label">Connect Google Sheet</span>
+              </button>
+
+              <button onclick="downloadCoachMasterExcel()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span>Export Spreadsheet (.xlsx) <span id="local-submissions-count">(0)</span></span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: STUDENT MODE (MOBILE / LAPTOP ANSWER SHEET)       -->
+    <!-- ========================================================= -->
+    <section id="view-student" class="hidden flex-1 flex flex-col max-w-2xl mx-auto w-full">
+
+      <!-- Step 1: Student Registration Card -->
+      <div id="student-register-card" class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 my-auto">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5">
+          <i data-lucide="user-check" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-1.5">Student Check-In</h2>
+        <p class="text-sm text-slate-500 mb-6">
+          Enter your details below before listening to the 10 words on the projector.
+        </p>
+
+        <form onsubmit="startStudentSheet(event)" class="space-y-4">
+          <div>
+            <label for="student-name-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Full Name <span class="text-rose-500">*</span>
+            </label>
+            <input id="student-name-input" type="text" required placeholder="e.g., Budi Santoso" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-slate-900 text-base transition-all" />
+          </div>
+
+          <div>
+            <label for="student-class-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Class / Group
+            </label>
+            <input id="student-class-input" type="text" value="Basic English Class" placeholder="e.g., Basic Class A" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-slate-900 text-base transition-all" />
+          </div>
+
+          <button type="submit" class="w-full mt-2 py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-base shadow-sm shadow-indigo-200 flex items-center justify-center gap-2 transition-all cursor-pointer">
+            <span>Start Listening Sheet</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 2: 10-Word Answer Sheet -->
+      <div id="student-sheet-card" class="hidden flex flex-col gap-5">
+        <!-- Student Info Banner -->
+        <div class="bg-white rounded-2xl p-4 sm:px-6 border border-slate-200 shadow-xs flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center text-sm" id="student-avatar-initials">
+              ST
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm sm:text-base" id="display-student-name">Student Name</div>
+              <div class="text-xs text-slate-500" id="display-student-class">Basic English Class</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-semibold text-slate-400 uppercase">Answered</div>
+            <div class="text-sm sm:text-base font-bold text-indigo-600"><span id="student-filled-count">0</span> / 10</div>
+          </div>
+        </div>
+
+        <!-- Instruction Note -->
+        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-indigo-900">
+          <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <p>
+            Listen to your coach on the projector (Fast, Normal, and Slow speeds) and type the exact English word you hear in each box. After finishing all 10 words, tap <strong>Submit Answers</strong>.
+          </p>
+        </div>
+
+        <!-- Inputs 1 to 10 -->
+        <form id="student-answers-form" onsubmit="submitStudentAnswers(event)" class="flex flex-col gap-3">
+          <div id="student-inputs-list" class="flex flex-col gap-3">
+            <!-- 10 numbered input cards generated by JS -->
+          </div>
+
+          <!-- Submit Button -->
+          <div class="mt-4 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-xs text-slate-500 text-center sm:text-left">
+              Make sure all 10 answers are filled before submitting to the spreadsheet.
+            </div>
+            <button type="submit" id="btn-submit-student" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm shadow-emerald-200 flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Submit Answers</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 3: Submission Confirmation Receipt -->
+      <div id="student-receipt-card" class="hidden bg-white rounded-3xl border border-slate-200 shadow-xs p-6 sm:p-8 flex flex-col items-center text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Answers Recorded!</h2>
+        <p id="receipt-sync-message" class="text-sm text-slate-500 max-w-md mb-6">
+          Your responses have been saved. Watch the projector screen as your coach reveals each word to check your spelling!
+        </p>
+
+        <!-- Summary of Student's Submitted Words (No spoilers so Coach controls reveal) -->
+        <div class="w-full bg-slate-50 rounded-2xl border border-slate-200/80 p-4 sm:p-5 text-left mb-6">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
+            <div>
+              <div class="text-xs text-slate-400 uppercase font-semibold">Participant</div>
+              <div class="font-bold text-slate-900 text-sm" id="receipt-student-name">Student Name</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-400 uppercase font-semibold">Submitted At</div>
+              <div class="font-mono text-xs text-slate-600" id="receipt-timestamp">--:--</div>
+            </div>
+          </div>
+
+          <div id="receipt-answers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated with student's 10 typed words -->
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+          <button onclick="downloadStudentReceiptExcel()" class="px-5 py-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+            <span>Download My Copy (.xlsx)</span>
+          </button>
+          <button onclick="resetStudentForNewAttempt()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>New Student Entry</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: COACH PASSWORD AUTHENTICATION                    -->
+  <!-- ========================================================= -->
+  <div id="modal-coach-auth" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-xl border border-slate-200 animate-reveal">
+      <div class="flex items-center justify-between mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <button onclick="closeModal('modal-coach-auth')" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <h3 class="text-xl font-bold text-slate-900 mb-1">Coach Access</h3>
+      <p class="text-sm text-slate-500 mb-5">Enter the coach password to unlock the projector dashboard and QR code.</p>
+
+      <form onsubmit="verifyCoachPassword(event)" class="space-y-4">
+        <div>
+          <input id="coach-password-input" type="password" required placeholder="Enter password..." autocomplete="current-password" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-slate-900 text-base" />
+          <p id="coach-password-error" class="hidden text-xs text-rose-600 font-medium mt-1.5 flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Incorrect password. Please try again.
+          </p>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition-colors cursor-pointer">
+          Unlock Coach Mode
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: PROJECTOR ZOOMED QR CODE                         -->
+  <!-- ========================================================= -->
+  <div id="modal-qr-zoom" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-qr-zoom')">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-slate-200 text-center animate-reveal">
+      <div class="flex items-center justify-between mb-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider">
+          Scan to Join
+        </span>
+        <button onclick="closeModal('modal-qr-zoom')" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <h3 class="text-2xl font-extrabold text-slate-900 mb-1">You are Hired</h3>
+      <p class="text-sm text-slate-500 mb-6">Scan this QR code with your phone camera to open the Student Answer Sheet.</p>
+
+      <div class="p-5 bg-white rounded-3xl border-2 border-slate-200 inline-flex items-center justify-center shadow-inner mb-5">
+        <div id="zoomed-qrcode"></div>
+      </div>
+
+      <div class="text-xs font-mono text-slate-500 break-all bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <span id="zoomed-qr-url-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: GOOGLE SHEETS SPREADSHEET INTEGRATION SETUP      -->
+  <!-- ========================================================= -->
+  <div id="modal-sheet-setup" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('modal-sheet-setup')">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto animate-reveal">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Google Sheets Auto-Recording</h3>
+            <p class="text-xs text-slate-500">Save all students' answers directly into your Google Spreadsheet</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-sheet-setup')" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-slate-600">
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
+          <p class="font-bold text-slate-800">Quick 3-Step Setup (Takes 1 Minute):</p>
+          <ol class="list-decimal list-inside space-y-1 text-slate-600">
+            <li>Open <a href="https://sheets.new" target="_blank" rel="noopener" class="text-indigo-600 font-semibold underline">sheets.new</a> and click <strong>Extensions → Apps Script</strong>.</li>
+            <li>Paste the script below, click <strong>Deploy → New deployment → Web app</strong> (Set <em>Who has access</em> to <strong>Anyone</strong>).</li>
+            <li>Copy the <strong>Web App URL</strong> and paste it below. Your QR code will automatically update!</li>
+          </ol>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-700">Google Apps Script Code:</span>
+            <button onclick="copyAppsScript()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code
+            </button>
+          </div>
+          <pre id="apps-script-snippet" class="bg-slate-900 text-slate-100 font-mono text-[11px] p-3.5 rounded-xl overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Timestamp", "Student Name", "Class", "1. reliable", "2. Schedule", "3. Demanding", "4. traits", "5. utilize", "6. diverse", "7. continuously", "8. architect", "9. marine", "10. Punctual", "Score (/10)"]);
+  }
+  sheet.appendRow([
+    new Date(), data.name, data.studentClass,
+    data.answers[0], data.answers[1], data.answers[2], data.answers[3], data.answers[4],
+    data.answers[5], data.answers[6], data.answers[7], data.answers[8], data.answers[9],
+    data.score
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+
+        <div>
+          <label for="webhook-url-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+            Google Apps Script Web App URL
+          </label>
+          <input id="webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-xs font-mono text-slate-800" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button onclick="clearWebhookUrl()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold cursor-pointer">
+            Disconnect
+          </button>
+          <button onclick="saveWebhookUrl()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer">
+            Save & Update QR Code
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * 1. VOCABULARY DATASET ("You are Hired" - 10 Target Words)
+     */
+    const WORDS_DATA = [
+      {
+        id: 1,
+        word: "reliable",
+        phonetic: "/rɪˈlaɪ.ə.bəl/ • adjective",
+        example: "A reliable team member always finishes tasks on schedule."
+      },
+      {
+        id: 2,
+        word: "Schedule",
+        phonetic: "/ˈskedʒ.uːl/ • noun / verb",
+        example: "Please check your weekly work schedule every Monday morning."
+      },
+      {
+        id: 3,
+        word: "Demanding",
+        phonetic: "/dɪˈmɑːn.dɪŋ/ • adjective",
+        example: "Managing an international project can be very demanding."
+      },
+      {
+        id: 4,
+        word: "traits",
+        phonetic: "/treɪts/ • plural noun",
+        example: "Honesty and teamwork are important traits in any workplace."
+      },
+      {
+        id: 5,
+        word: "utilize",
+        phonetic: "/ˈjuː.təl.aɪz/ • verb",
+        example: "We utilize modern software to organize client records."
+      },
+      {
+        id: 6,
+        word: "diverse",
+        phonetic: "/daɪˈvɜːs/ • adjective",
+        example: "Our company is proud to have a diverse and talented staff."
+      },
+      {
+        id: 7,
+        word: "continuously",
+        phonetic: "/kənˈtɪn.ju.əs.li/ • adverb",
+        example: "Successful professionals continuously learn new skills."
+      },
+      {
+        id: 8,
+        word: "architect",
+        phonetic: "/ˈɑː.kɪ.tekt/ • noun",
+        example: "The lead architect presented the blueprint for the new office."
+      },
+      {
+        id: 9,
+        word: "marine",
+        phonetic: "/məˈriːn/ • adjective / noun",
+        example: "She works as a marine engineer on offshore vessels."
+      },
+      {
+        id: 10,
+        word: "Punctual",
+        phonetic: "/ˈpʌŋk.tʃu.əl/ • adjective",
+        example: "Being punctual for your job interview creates a great first impression."
+      }
+    ];
+
+    const COACH_PASSWORD = "Pertiwi";
+    const STORAGE_KEY_SUBMISSIONS = "you_are_hired_submissions_v1";
+    const STORAGE_KEY_WEBHOOK = "you_are_hired_webhook_v1";
+
+    /**
+     * 2. APPLICATION STATE
+     */
+    const state = {
+      mode: "landing", // 'landing' | 'coach' | 'student'
+      coachAuthenticated: false,
+      currentWordIndex: 0, // 0 to 9
+      revealedMap: Array(10).fill(false),
+      isPlayingSequence: false,
+      sequenceAbortToken: 0,
+      selectedVoiceURI: "",
+      voices: [],
+      webhookUrl: "",
+      studentProfile: {
+        name: "",
+        studentClass: "Basic English Class"
+      },
+      lastStudentSubmission: null
+    };
+
+    /**
+     * 3. INITIALIZATION & URL ROUTING
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      initVoices();
+
+      // Load saved webhook URL or query param
+      const params = new URLSearchParams(window.location.search);
+      const urlWebhook = params.get("sheet");
+      const savedWebhook = localStorage.getItem(STORAGE_KEY_WEBHOOK) || "";
+      state.webhookUrl = urlWebhook ? decodeURIComponent(urlWebhook) : savedWebhook;
+
+      if (urlWebhook) {
+        localStorage.setItem(STORAGE_KEY_WEBHOOK, state.webhookUrl);
+      }
+
+      updateSheetStatusUI();
+      updateLocalSubmissionsCounter();
+
+      // Check if opened via QR code (?mode=student)
+      const requestedMode = params.get("mode");
+      if (requestedMode === "student") {
+        enterStudentMode();
+      } else {
+        switchView("landing");
+      }
+    });
+
+    /**
+     * 4. VIEW NAVIGATION & HEADER UPDATES
+     */
+    function switchView(targetMode) {
+      stopSpeech();
+      state.mode = targetMode;
+
+      document.getElementById("view-landing").classList.add("hidden");
+      document.getElementById("view-coach").classList.add("hidden");
+      document.getElementById("view-student").classList.add("hidden");
+
+      const headerActions = document.getElementById("header-actions");
+
+      if (targetMode === "landing") {
+        document.getElementById("view-landing").classList.remove("hidden");
+        headerActions.innerHTML = `
+          <button onclick="openCoachAuthModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer">
+            Coach Login
+          </button>
+        `;
+      } else if (targetMode === "coach") {
+        document.getElementById("view-coach").classList.remove("hidden");
+        headerActions.innerHTML = `
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">
+            <i data-lucide="presentation" class="w-3.5 h-3.5"></i> Coach Projector
+          </span>
+          <button onclick="goHome()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Exit
+          </button>
+        `;
+        renderCoachDashboard();
+      } else if (targetMode === "student") {
+        document.getElementById("view-student").classList.remove("hidden");
+        headerActions.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Student Mode
+          </span>
+          <button onclick="goHome()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer">
+            Home
+          </button>
+        `;
+        renderStudentInputs();
+      }
+
+      lucide.createIcons();
+    }
+
+    function goHome() {
+      // Clean ?mode=student from URL without page reload
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+      switchView("landing");
+    }
+
+    /**
+     * 5. COACH AUTHENTICATION (Password: "Pertiwi")
+     */
+    function openCoachAuthModal() {
+      if (state.coachAuthenticated) {
+        switchView("coach");
+        return;
+      }
+      const input = document.getElementById("coach-password-input");
+      const err = document.getElementById("coach-password-error");
+      input.value = "";
+      err.classList.add("hidden");
+      document.getElementById("modal-coach-auth").classList.remove("hidden");
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function verifyCoachPassword(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById("coach-password-input").value.trim();
+      const err = document.getElementById("coach-password-error");
+
+      if (inputVal === COACH_PASSWORD) {
+        state.coachAuthenticated = true;
+        closeModal("modal-coach-auth");
+        showToast("Welcome, Coach! Projector view unlocked.", "success");
+        switchView("coach");
+      } else {
+        err.classList.remove("hidden");
+        document.getElementById("coach-password-input").select();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    /**
+     * 6. AI FEMALE VOICE ENGINE (Web Speech API)
+     */
+    function initVoices() {
+      if (!("speechSynthesis" in window)) {
+        showToast("Your browser does not support Speech Synthesis audio.", "error");
+        return;
+      }
+
+      const load = () => {
+        const allVoices = window.speechSynthesis.getVoices();
+        if (!allVoices.length) return;
+
+        // Filter English voices and rank natural female voices first
+        const englishVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+        const femaleKeywords = ["female", "samantha", "zira", "victoria", "karen", "moira", "tessa", "aria", "jenny", "michelle", "google us english", "google uk english female", "hazel", "susan", "eva"];
+
+        englishVoices.sort((a, b) => {
+          const aName = a.name.toLowerCase();
+          const bName = b.name.toLowerCase();
+          const aScore = femaleKeywords.findIndex(k => aName.includes(k));
+          const bScore = femaleKeywords.findIndex(k => bName.includes(k));
+          const rankA = aScore === -1 ? 99 : aScore;
+          const rankB = bScore === -1 ? 99 : bScore;
+          return rankA - rankB;
+        });
+
+        state.voices = englishVoices.length ? englishVoices : allVoices;
+
+        const select = document.getElementById("voice-select");
+        if (select) {
+          select.innerHTML = state.voices.map(v =>
+            `<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`
+          ).join("");
+
+          if (!state.selectedVoiceURI && state.voices[0]) {
+            state.selectedVoiceURI = state.voices[0].voiceURI;
+          }
+          select.value = state.selectedVoiceURI;
+        }
+      };
+
+      load();
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+
+    function onVoiceChange() {
+      const select = document.getElementById("voice-select");
+      state.selectedVoiceURI = select.value;
+    }
+
+    function getSelectedVoice() {
+      return state.voices.find(v => v.voiceURI === state.selectedVoiceURI) || state.voices[0] || null;
+    }
+
+    function stopSpeech() {
+      state.sequenceAbortToken++;
+      state.isPlayingSequence = false;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      setVisualizerActive(false);
+      highlightSpeedPill(-1);
+      updatePlayButtonUI(false);
+    }
+
+    function speakWordOnce(wordText, rate) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) {
+          resolve();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(wordText);
+        const voice = getSelectedVoice();
+        if (voice) utter.voice = voice;
+        utter.lang = voice ? voice.lang : "en-US";
+        utter.rate = rate;
+        utter.pitch = 1.06; // Clear, pleasant female tone
+
+        utter.onend = () => resolve();
+        utter.onerror = () => resolve();
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function waitMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function togglePlaySequence() {
+      if (state.isPlayingSequence) {
+        stopSpeech();
+        document.getElementById("playback-status-text").textContent = "Playback stopped.";
+        return;
+      }
+
+      const token = ++state.sequenceAbortToken;
+      state.isPlayingSequence = true;
+      updatePlayButtonUI(true);
+      setVisualizerActive(true);
+
+      const currentObj = WORDS_DATA[state.currentWordIndex];
+      const steps = [
+        { idx: 0, rate: 1.30, label: "1st Repetition — Fast Speed (1.30x)" },
+        { idx: 1, rate: 0.95, label: "2nd Repetition — Normal Speed (0.95x)" },
+        { idx: 2, rate: 0.62, label: "3rd Repetition — Slow Speed (0.62x)" }
+      ];
+
+      for (let i = 0; i < steps.length; i++) {
+        if (token !== state.sequenceAbortToken) return;
+
+        const step = steps[i];
+        highlightSpeedPill(step.idx);
+        document.getElementById("playback-status-text").innerHTML =
+          `<span class="text-indigo-600 font-semibold">${step.label}</span>`;
+
+        await speakWordOnce(currentObj.word, step.rate);
+        if (token !== state.sequenceAbortToken) return;
+
+        if (i < steps.length - 1) {
+          await waitMs(1050);
+        }
+      }
+
+      if (token === state.sequenceAbortToken) {
+        state.isPlayingSequence = false;
+        setVisualizerActive(false);
+        highlightSpeedPill(-1);
+        updatePlayButtonUI(false);
+        document.getElementById("playback-status-text").innerHTML =
+          `Finished 3x audio. When students are ready, click <strong class="text-emerald-600">Reveal Word</strong>.`;
+      }
+    }
+
+    async function playSingleSpeed(speedIndex) {
+      stopSpeech();
+      const token = ++state.sequenceAbortToken;
+      const rates = [1.30, 0.95, 0.62];
+      const names = ["Fast Speed", "Normal Speed", "Slow Speed"];
+      const currentObj = WORDS_DATA[state.currentWordIndex];
+
+      highlightSpeedPill(speedIndex);
+      setVisualizerActive(true);
+      document.getElementById("playback-status-text").innerHTML =
+        `Playing single replay: <strong class="text-indigo-600">${names[speedIndex]}</strong>`;
+
+      await speakWordOnce(currentObj.word, rates[speedIndex]);
+
+      if (token === state.sequenceAbortToken) {
+        highlightSpeedPill(-1);
+        setVisualizerActive(false);
+      }
+    }
+
+    function setVisualizerActive(active) {
+      const vis = document.getElementById("audio-visualizer");
+      if (!vis) return;
+      if (active) {
+        vis.classList.remove("wave-paused");
+      } else {
+        vis.classList.add("wave-paused");
+      }
+    }
+
+    function highlightSpeedPill(activeIdx) {
+      for (let i = 0; i < 3; i++) {
+        const pill = document.getElementById(`speed-pill-${i}`);
+        if (!pill) continue;
+        if (i === activeIdx) {
+          pill.classList.remove("border-slate-200", "bg-slate-50/70");
+          pill.classList.add("border-indigo-500", "bg-indigo-50", "ring-2", "ring-indigo-500/20");
+        } else {
+          pill.classList.add("border-slate-200", "bg-slate-50/70");
+          pill.classList.remove("border-indigo-500", "bg-indigo-50", "ring-2", "ring-indigo-500/20");
+        }
+      }
+    }
+
+    function updatePlayButtonUI(isPlaying) {
+      const btn = document.getElementById("btn-play-sequence");
+      if (!btn) return;
+      if (isPlaying) {
+        btn.classList.remove("bg-indigo-600", "hover:bg-indigo-700");
+        btn.classList.add("bg-rose-600", "hover:bg-rose-700");
+        btn.innerHTML = `<i data-lucide="square" class="w-4 h-4 fill-current"></i><span>Stop Audio</span>`;
+      } else {
+        btn.classList.add("bg-indigo-600", "hover:bg-indigo-700");
+        btn.classList.remove("bg-rose-600", "hover:bg-rose-700");
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Play 3x Sequence</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    /**
+     * 7. COACH DASHBOARD RENDERING & CONTROLS
+     */
+    function renderCoachDashboard() {
+      renderCoachStepper();
+      renderCoachStage();
+      generateProjectorQrCodes();
+    }
+
+    function renderCoachStepper() {
+      const container = document.getElementById("coach-stepper");
+      container.innerHTML = WORDS_DATA.map((item, idx) => {
+        const isCurrent = idx === state.currentWordIndex;
+        const isRevealed = state.revealedMap[idx];
+
+        let classes = "w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center ";
+        if (isCurrent) {
+          classes += "bg-indigo-600 text-white shadow-sm shadow-indigo-200 scale-105";
+        } else if (isRevealed) {
+          classes += "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100";
+        } else {
+          classes += "bg-slate-100 text-slate-600 hover:bg-slate-200";
+        }
+
+        return `<button onclick="selectWordIndex(${idx})" class="${classes}">${item.id}</button>`;
+      }).join("");
+
+      const revealedCount = state.revealedMap.filter(Boolean).length;
+      document.getElementById("revealed-count-badge").textContent = `${revealedCount} / 10 Revealed`;
+    }
+
+    function renderCoachStage() {
+      const idx = state.currentWordIndex;
+      const item = WORDS_DATA[idx];
+      const isRevealed = state.revealedMap[idx];
+
+      document.getElementById("stage-word-badge").textContent = `WORD ${String(item.id).padStart(2, "0")} OF 10`;
+      document.getElementById("stage-prompt-num").textContent = item.id;
+
+      // Toggle Hidden vs Revealed
+      const hiddenEl = document.getElementById("stage-hidden-state");
+      const revealedEl = document.getElementById("stage-revealed-state");
+      const revealBtn = document.getElementById("btn-reveal-word");
+
+      if (isRevealed) {
+        hiddenEl.classList.add("hidden");
+        revealedEl.classList.remove("hidden");
+        document.getElementById("revealed-word-text").textContent = item.word;
+        document.getElementById("revealed-phonetic-text").textContent = item.phonetic;
+        document.getElementById("revealed-example-text").textContent = item.example;
+
+        revealBtn.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+        revealBtn.classList.add("bg-slate-700", "hover:bg-slate-800");
+        revealBtn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i><span>Hide Word</span>`;
+      } else {
+        hiddenEl.classList.remove("hidden");
+        revealedEl.classList.add("hidden");
+        document.getElementById("playback-status-text").innerHTML =
+          `Press <strong class="text-slate-700">Play 3x Sequence</strong> to pronounce the word at Fast, Normal, and Slow speeds.`;
+
+        revealBtn.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+        revealBtn.classList.remove("bg-slate-700", "hover:bg-slate-800");
+        revealBtn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i><span>Reveal Word</span>`;
+      }
+
+      document.getElementById("btn-prev-word").disabled = idx === 0;
+      document.getElementById("btn-next-word").disabled = idx === WORDS_DATA.length - 1;
+
+      lucide.createIcons();
+    }
+
+    function selectWordIndex(idx) {
+      stopSpeech();
+      state.currentWordIndex = idx;
+      renderCoachStepper();
+      renderCoachStage();
+    }
+
+    function prevWord() {
+      if (state.currentWordIndex > 0) {
+        selectWordIndex(state.currentWordIndex - 1);
+      }
+    }
+
+    function nextWord() {
+      if (state.currentWordIndex < WORDS_DATA.length - 1) {
+        selectWordIndex(state.currentWordIndex + 1);
+      }
+    }
+
+    function toggleRevealWord() {
+      const idx = state.currentWordIndex;
+      state.revealedMap[idx] = !state.revealedMap[idx];
+      renderCoachStepper();
+      renderCoachStage();
+    }
+
+    /**
+     * 8. QR CODE GENERATION FOR PROJECTOR
+     */
+    function buildStudentShareUrl() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      params.set("mode", "student");
+      if (state.webhookUrl) {
+        params.set("sheet", state.webhookUrl);
+      }
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    function generateProjectorQrCodes() {
+      const shareUrl = buildStudentShareUrl();
+      document.getElementById("student-share-url").value = shareUrl;
+      document.getElementById("zoomed-qr-url-text").textContent = shareUrl;
+
+      const smallContainer = document.getElementById("coach-qrcode");
+      smallContainer.innerHTML = "";
+      new QRCode(smallContainer, {
+        text: shareUrl,
+        width: 156,
+        height: 156,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      const zoomContainer = document.getElementById("zoomed-qrcode");
+      zoomContainer.innerHTML = "";
+      new QRCode(zoomContainer, {
+        text: shareUrl,
+        width: 260,
+        height: 260,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function openQrZoomModal() {
+      generateProjectorQrCodes();
+      document.getElementById("modal-qr-zoom").classList.remove("hidden");
+    }
+
+    function copyStudentLink() {
+      const input = document.getElementById("student-share-url");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      showToast("Student link copied to clipboard!", "success");
+    }
+
+    /**
+     * 9. SPREADSHEET INTEGRATION (GOOGLE SHEETS + LOCAL EXCEL EXPORT)
+     */
+    function openSheetSetupModal() {
+      document.getElementById("webhook-url-input").value = state.webhookUrl;
+      document.getElementById("modal-sheet-setup").classList.remove("hidden");
+    }
+
+    function copyAppsScript() {
+      const code = document.getElementById("apps-script-snippet").textContent;
+      const temp = document.createElement("textarea");
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast("Apps Script code copied!", "success");
+    }
+
+    function saveWebhookUrl() {
+      const val = document.getElementById("webhook-url-input").value.trim();
+      state.webhookUrl = val;
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, val);
+      updateSheetStatusUI();
+      generateProjectorQrCodes();
+      closeModal("modal-sheet-setup");
+      showToast(val ? "Google Sheet connected! QR code updated." : "Google Sheet disconnected.", "success");
+    }
+
+    function clearWebhookUrl() {
+      document.getElementById("webhook-url-input").value = "";
+      saveWebhookUrl();
+    }
+
+    function updateSheetStatusUI() {
+      const pill = document.getElementById("sheet-status-pill");
+      const btnLabel = document.getElementById("btn-sheet-setup-label");
+      if (!pill || !btnLabel) return;
+
+      if (state.webhookUrl) {
+        pill.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+        pill.textContent = "Google Sheet Connected";
+        btnLabel.textContent = "Configure Google Sheet";
+      } else {
+        pill.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200";
+        pill.textContent = "Local + Excel Ready";
+        btnLabel.textContent = "Connect Google Sheet";
+      }
+    }
+
+    function getLocalSubmissions() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalSubmission(record) {
+      const list = getLocalSubmissions();
+      list.push(record);
+      localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(list));
+      updateLocalSubmissionsCounter();
+    }
+
+    function updateLocalSubmissionsCounter() {
+      const countEl = document.getElementById("local-submissions-count");
+      if (countEl) {
+        countEl.textContent = `(${getLocalSubmissions().length})`;
+      }
+    }
+
+    function downloadCoachMasterExcel() {
+      const submissions = getLocalSubmissions();
+      const rows = submissions.length ? submissions.map(sub => {
+        const rowObj = {
+          "Timestamp": sub.timestamp,
+          "Student Name": sub.name,
+          "Class": sub.studentClass
+        };
+        WORDS_DATA.forEach((w, i) => {
+          rowObj[`${w.id}. ${w.word}`] = sub.answers[i] || "";
+        });
+        rowObj["Score (/10)"] = sub.score;
+        return rowObj;
+      }) : [
+        {
+          "Timestamp": new Date().toLocaleString(),
+          "Student Name": "Sample Student",
+          "Class": "Basic English Class",
+          "1. reliable": "reliable",
+          "2. Schedule": "Schedule",
+          "3. Demanding": "Demanding",
+          "4. traits": "traits",
+          "5. utilize": "utilize",
+          "6. diverse": "diverse",
+          "7. continuously": "continuously",
+          "8. architect": "architect",
+          "9. marine": "marine",
+          "10. Punctual": "Punctual",
+          "Score (/10)": 10
+        }
+      ];
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "You_Are_Hired_Results");
+      XLSX.writeFile(workbook, `You_are_Hired_Listening_Results_${new Date().toISOString().slice(0,10)}.xlsx`);
+      showToast("Spreadsheet (.xlsx) downloaded!", "success");
+    }
+
+    /**
+     * 10. STUDENT MODE LOGIC
+     */
+    function enterStudentMode() {
+      switchView("student");
+      document.getElementById("student-register-card").classList.remove("hidden");
+      document.getElementById("student-sheet-card").classList.add("hidden");
+      document.getElementById("student-receipt-card").classList.add("hidden");
+    }
+
+    function startStudentSheet(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById("student-name-input").value.trim();
+      const classVal = document.getElementById("student-class-input").value.trim() || "Basic English Class";
+
+      if (!nameVal) {
+        showToast("Please enter your full name first.", "error");
+        return;
+      }
+
+      state.studentProfile = { name: nameVal, studentClass: classVal };
+
+      // Update header card
+      document.getElementById("display-student-name").textContent = nameVal;
+      document.getElementById("display-student-class").textContent = classVal;
+      const initials = nameVal.split(" ").map(p => p[0]).join("").toUpperCase().slice(0, 2);
+      document.getElementById("student-avatar-initials").textContent = initials || "ST";
+
+      renderStudentInputs();
+
+      document.getElementById("student-register-card").classList.add("hidden");
+      document.getElementById("student-sheet-card").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderStudentInputs() {
+      const listContainer = document.getElementById("student-inputs-list");
+      listContainer.innerHTML = WORDS_DATA.map((item, idx) => `
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition-all flex items-center gap-3.5 shadow-2xs">
+          <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">
+            ${String(item.id).padStart(2, "0")}
+          </div>
+          <div class="flex-1">
+            <label for="ans-input-${idx}" class="sr-only">Word ${item.id}</label>
+            <input
+              id="ans-input-${idx}"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              oninput="updateStudentFilledCount()"
+              placeholder="Type word #${item.id} you hear..."
+              class="w-full text-base sm:text-lg font-medium text-slate-900 placeholder:text-slate-300 bg-transparent outline-none"
+            />
+          </div>
+          <span id="ans-check-dot-${idx}" class="w-2.5 h-2.5 rounded-full bg-slate-200 transition-colors shrink-0"></span>
+        </div>
+      `).join("");
+
+      updateStudentFilledCount();
+    }
+
+    function updateStudentFilledCount() {
+      let filled = 0;
+      WORDS_DATA.forEach((_, idx) => {
+        const input = document.getElementById(`ans-input-${idx}`);
+        const dot = document.getElementById(`ans-check-dot-${idx}`);
+        if (input && input.value.trim().length > 0) {
+          filled++;
+          if (dot) {
+            dot.classList.remove("bg-slate-200");
+            dot.classList.add("bg-emerald-500");
+          }
+        } else if (dot) {
+          dot.classList.add("bg-slate-200");
+          dot.classList.remove("bg-emerald-500");
+        }
+      });
+      document.getElementById("student-filled-count").textContent = filled;
+    }
+
+    async function submitStudentAnswers(e) {
+      e.preventDefault();
+
+      const answers = WORDS_DATA.map((_, idx) => {
+        const el = document.getElementById(`ans-input-${idx}`);
+        return el ? el.value.trim() : "";
+      });
+
+      // Calculate score silently for spreadsheet logging (case-insensitive)
+      let score = 0;
+      answers.forEach((ans, idx) => {
+        if (ans.toLowerCase() === WORDS_DATA[idx].word.toLowerCase()) {
+          score++;
+        }
+      });
+
+      const submissionRecord = {
+        timestamp: new Date().toLocaleString(),
+        name: state.studentProfile.name,
+        studentClass: state.studentProfile.studentClass,
+        answers,
+        score
+      };
+
+      const submitBtn = document.getElementById("btn-submit-student");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Recording...</span>`;
+      lucide.createIcons();
+
+      // 1. Save locally (works offline & on same device)
+      saveLocalSubmission(submissionRecord);
+      state.lastStudentSubmission = submissionRecord;
+
+      // 2. Send to Google Sheets webhook if configured
+      let syncedToCloud = false;
+      if (state.webhookUrl) {
+        try {
+          await fetch(state.webhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(submissionRecord)
+          });
+          syncedToCloud = true;
+        } catch (err) {
+          console.error("Google Sheet sync warning:", err);
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Submit Answers</span>`;
+      lucide.createIcons();
+
+      // Show Confirmation Receipt (Keeps correct answers hidden until Coach reveals on projector!)
+      document.getElementById("student-sheet-card").classList.add("hidden");
+      document.getElementById("student-receipt-card").classList.remove("hidden");
+
+      document.getElementById("receipt-student-name").textContent =
+        `${submissionRecord.name} (${submissionRecord.studentClass})`;
+      document.getElementById("receipt-timestamp").textContent = submissionRecord.timestamp;
+
+      document.getElementById("receipt-sync-message").textContent = syncedToCloud
+        ? "Your answers have been recorded in the class spreadsheet! Look at the projector as your coach reveals each word to check your spelling."
+        : "Your answers have been saved! Look at the projector as your coach reveals each word to check your spelling.";
+
+      const grid = document.getElementById("receipt-answers-grid");
+      grid.innerHTML = answers.map((ans, idx) => `
+        <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-400">#${String(idx + 1).padStart(2, "0")}</span>
+          <span class="font-mono text-sm font-semibold ${ans ? 'text-slate-800' : 'text-slate-300 italic'}">
+            ${ans || "(blank)"}
+          </span>
+        </div>
+      `).join("");
+
+      showToast("Answers submitted successfully!", "success");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function downloadStudentReceiptExcel() {
+      const sub = state.lastStudentSubmission;
+      if (!sub) return;
+
+      const row = {
+        "Timestamp": sub.timestamp,
+        "Student Name": sub.name,
+        "Class": sub.studentClass
+      };
+      sub.answers.forEach((ans, i) => {
+        row[`Word ${i + 1}`] = ans;
+      });
+
+      const ws = XLSX.utils.json_to_sheet([row]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "My_Answers");
+      const safeName = sub.name.replace(/[^a-z0-9]/gi, "_");
+      XLSX.writeFile(wb, `You_are_Hired_${safeName}.xlsx`);
+    }
+
+    function resetStudentForNewAttempt() {
+      document.getElementById("student-name-input").value = "";
+      enterStudentMode();
+    }
+
+    /**
+     * 11. NON-INTRUSIVE TOAST NOTIFICATIONS
+     */
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const styles = type === "success"
+        ? "bg-slate-900 text-white border-slate-800"
+        : type === "error"
+        ? "bg-rose-600 text-white border-rose-700"
+        : "bg-white text-slate-800 border-slate-200";
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 animate-reveal ${styles}`;
+      toast.innerHTML = `<span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
