@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confidential Office Memo — QR Self-Destruct & Relay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f4f1ea;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-mono-intel { font-family: 'JetBrains Mono', monospace; }
+
+    /* Dark Espionage Mobile Mode */
+    body.student-mode {
+      background-color: #050810;
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.14), transparent 55%),
+        linear-gradient(rgba(15, 23, 42, 0.6) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.6) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: #f8fafc;
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 14px rgba(245, 158, 11, 0); transform: scale(1.02); }
+    }
+    .btn-beacon { animation: pulseBeacon 2s infinite ease-in-out; }
+
+    @keyframes runnerWalk {
+      0% { transform: translateX(0px) translateY(0px); }
+      25% { transform: translateX(46px) translateY(-5px); }
+      50% { transform: translateX(92px) translateY(0px); }
+      75% { transform: translateX(138px) translateY(-5px); }
+      100% { transform: translateX(176px) translateY(0px); }
+    }
+    .anim-walk { animation: runnerWalk 2.3s infinite ease-in-out; }
+
+    @keyframes writeBoard {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(10px, -4px) rotate(8deg); }
+      66% { transform: translate(20px, 2px) rotate(-5deg); }
+    }
+    .anim-write { animation: writeBoard 1.7s infinite ease-in-out; }
+
+    .confidential-stamp {
+      border: 2px solid #dc2626;
+      color: #dc2626;
+      letter-spacing: 0.1em;
+      transform: rotate(-3deg);
+    }
+
+    /* QR Box centering */
+    .qr-canvas-holder img, .qr-canvas-holder canvas {
+      margin: 0 auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    /* Print Styles for Clean QR Envelope Slips */
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      #teacherDashboard { padding: 0 !important; max-width: 100% !important; }
+      #qrCardsSection { display: block !important; }
+      #boardControlSection { display: none !important; }
+      #qrGrid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 12px !important;
+      }
+      .qr-slip-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 2px dashed #475569 !important;
+        box-shadow: none !important;
+        padding: 12px !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       VIEW A: STUDENT MOBILE SELF-DESTRUCT VIEW (#memo-01 ... #memo-16)
+       ===================================================================== -->
+  <div id="studentMobileView" class="hidden flex-1 flex flex-col justify-between max-w-md w-full mx-auto px-5 py-6 select-none">
+    
+    <!-- Top Intel Header -->
+    <header class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-400 flex items-center justify-center text-base">
+          <i class="fa-solid fa-user-secret"></i>
+        </span>
+        <div>
+          <div class="font-mono-intel text-[10px] font-extrabold tracking-widest text-amber-400 uppercase">
+            TOP SECRET // EYES ONLY
+          </div>
+          <div class="text-xs font-bold text-slate-300">HIRED CORP INTEL</div>
+        </div>
+      </div>
+
+      <span id="mobileEnvBadge" class="font-mono-intel text-xs font-extrabold px-3 py-1 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-300">
+        ENVELOPE #01
+      </span>
+    </header>
+
+    <!-- Center Interactive Stage -->
+    <main id="mobileStageArea" class="my-auto py-6 flex flex-col items-center text-center">
+      <!-- Dynamically rendered: Sealed State / Active 10s Countdown / Destroyed State -->
+    </main>
+
+    <!-- Bottom Footer & Subtle Teacher Override -->
+    <footer class="border-t border-slate-800/90 pt-3 flex items-center justify-between text-[11px] text-slate-500">
+      <span class="font-mono-intel">READ &bull; WALK &bull; WHISPER</span>
+      <button onclick="teacherResetSingleLock()" class="text-slate-600 hover:text-amber-400 underline transition cursor-pointer">
+        Teacher Reset Lock
+      </button>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       VIEW B: TEACHER MASTER CONTROL & QR GENERATOR DASHBOARD
+       ===================================================================== -->
+  <div id="teacherDashboard" class="hidden flex-1 flex flex-col">
+    
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white border-b-4 border-amber-500 shadow-lg sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-xl font-extrabold shadow">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-xl font-extrabold tracking-tight">Confidential Office Memo</h1>
+              <span class="font-mono-intel text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                QR 10s SELF-DESTRUCT EDITION
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">GitHub Pages Online Edition &bull; Scan &rarr; 10s Read &rarr; Walk &amp; Whisper &rarr; Board Spell</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openTutorialModal(0)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 text-xs font-extrabold transition cursor-pointer">
+            <i class="fa-solid fa-circle-play"></i>
+            <span>Animated Tutorial</span>
+          </button>
+
+          <button onclick="switchTeacherTab('qr')" id="tabQrBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition cursor-pointer">
+            <i class="fa-solid fa-qrcode mr-1"></i> 1. QR Envelopes (16)
+          </button>
+
+          <button onclick="switchTeacherTab('board')" id="tabBoardBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+            <i class="fa-solid fa-chalkboard-user mr-1 text-amber-400"></i> 2. Answer Key &amp; Teams
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-6">
+
+      <!-- TAB 1: QR CODE GENERATOR & PRINTABLE CARDS -->
+      <section id="qrCardsSection" class="flex flex-col gap-5">
+        
+        <!-- GitHub Pages Base URL Config & Print Bar -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 no-print">
+          <div class="flex-1 flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="baseUrlInput" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                <i class="fa-brands fa-github mr-1"></i> Live GitHub Pages Base URL (Encoded into QR Codes):
+              </label>
+              <span id="localFileWarning" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                ⚠️ Local file detected — paste your GitHub Pages URL before printing!
+              </span>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <input id="baseUrlInput" type="url" class="w-full rounded-xl border-2 border-slate-300 focus:border-amber-500 px-3.5 py-2 text-xs sm:text-sm font-mono-intel text-slate-800 focus:outline-none" placeholder="https://username.github.io/office-memo/index.html" />
+              <button onclick="regenerateAllQRCodes()" class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs transition cursor-pointer">
+                Update QRs
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Each QR code opens <code class="bg-slate-100 px-1 rounded">#memo-01</code> to <code class="bg-slate-100 px-1 rounded">#memo-16</code> on the student's phone with a <strong>10-second self-destruct timer</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button onclick="window.print()" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer">
+              <i class="fa-solid fa-print"></i>
+              <span>Print 16 QR Cards</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 16 Printable QR Code Envelope Slips -->
+        <div id="qrGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- TAB 2: BOARD ANSWER KEY & 3/4 TEAM SCOREBOARD -->
+      <section id="boardControlSection" class="hidden flex-col gap-5">
+        
+        <!-- Team Count & Leaderboard Control -->
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-xl border border-slate-700 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                <i class="fa-solid fa-trophy text-amber-400"></i>
+                <span>Department Relay Scoreboard &amp; 1x Clarification Tracker</span>
+              </h2>
+              <p class="text-xs text-slate-400">Track team points (+100 Perfect Homophone Spelling / +50 Minor Typo) and each team's 1x Clarification lifeline.</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl p-1 gap-1">
+                <button id="boardBtn3Teams" onclick="setBoardTeamCount(3)" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer">3 Teams</button>
+                <button id="boardBtn4Teams" onclick="setBoardTeamCount(4)" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-300 hover:bg-slate-700 cursor-pointer">4 Teams</button>
+              </div>
+              <button onclick="resetBoardTeams()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-xs font-bold text-slate-300 border border-slate-700 cursor-pointer">
+                Reset Round
+              </button>
+            </div>
+          </div>
+
+          <div id="boardTeamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Master Answer Key Grid (Click to Reveal Homophone Traps on Projector) -->
+        <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-200 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">
+                <i class="fa-solid fa-key text-amber-600 mr-1.5"></i>Master Envelope Answer Key (Click Envelope # to Reveal on Board)
+              </h3>
+              <p class="text-xs text-slate-500">All 16 answers stay hidden until you click an envelope card after a team finishes writing on the whiteboard.</p>
+            </div>
+            <button onclick="hideAllAnswerKeys()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+              Hide All Answers
+            </button>
+          </div>
+
+          <div id="answerKeyGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: 4-STAGE ANIMATED TUTORIAL
+       ===================================================================== -->
+  <div id="tutorialModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-2 border-amber-400/60 overflow-hidden flex flex-col">
+      <div class="bg-slate-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-amber-500">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-sm">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </span>
+          <div>
+            <h3 class="font-extrabold text-base sm:text-lg">Mission Briefing: QR Whisper Relay</h3>
+            <p class="font-mono-intel text-[10px] text-amber-300">SCAN &bull; READ 10s &bull; WALK &amp; WHISPER &bull; BOARD SPELL</p>
+          </div>
+        </div>
+        <button onclick="closeTutorialModal()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer">
+          Close &times;
+        </button>
+      </div>
+
+      <div class="bg-slate-100 px-6 py-2.5 border-b border-slate-200 grid grid-cols-4 gap-2">
+        <button onclick="goToTutStep(0)" id="tutStepBtn0" class="py-1.5 px-2 rounded-xl text-xs font-extrabold text-center cursor-pointer">1. SCAN &amp; READ</button>
+        <button onclick="goToTutStep(1)" id="tutStepBtn1" class="py-1.5 px-2 rounded-xl text-xs font-extrabold text-center cursor-pointer">2. WALK &amp; WHISPER</button>
+        <button onclick="goToTutStep(2)" id="tutStepBtn2" class="py-1.5 px-2 rounded-xl text-xs font-extrabold text-center cursor-pointer">3. 1x LIFELINE</button>
+        <button onclick="goToTutStep(3)" id="tutStepBtn3" class="py-1.5 px-2 rounded-xl text-xs font-extrabold text-center cursor-pointer">4. BOARD CHECK</button>
+      </div>
+
+      <div id="tutorialBody" class="p-6 sm:p-7 min-h-[300px] flex flex-col justify-between gap-4 bg-[#fdfcf9]">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between">
+        <button id="tutPrevBtn" onclick="prevTutStep()" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-200 cursor-pointer">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Previous
+        </button>
+        <button id="tutNextBtn" onclick="nextTutStep()" class="px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow cursor-pointer">
+          Next Step <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Box -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-slate-900 text-white border-l-4 border-amber-400 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+      <span id="toastIcon" class="text-lg">🔔</span>
+      <div>
+        <p id="toastTitle" class="font-bold text-xs text-amber-300">Notice</p>
+        <p id="toastMessage" class="text-xs text-slate-300 mt-0.5">Message</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 16 WORKPLACE MEMOS WITH HOMOPHONE TRAPS
+    // =========================================================================
+    const MEMO_DATABASE = [
+      { id: "01", text: "Please write the right report before eight.", traps: ["write vs right", "eight vs ate"], tip: "write (menulis) vs right (benar); eight (8) vs ate (makan)." },
+      { id: "02", text: "Our new boss knew about the big sale.", traps: ["new vs knew", "sale vs sail"], tip: "new (baru) vs knew (tahu); sale (penjualan) vs sail (berlayar)." },
+      { id: "03", text: "Send two emails to the meeting room too.", traps: ["two vs to vs too", "meet vs meat"], tip: "two (2), to (ke), too (juga); meeting (rapat) vs meat (daging)." },
+      { id: "04", text: "We need four new chairs for the weekend.", traps: ["four vs for", "week vs weak"], tip: "four (4) vs for (untuk); week (minggu) vs weak (lemah)." },
+      { id: "05", text: "Can you see the new hotel near the sea?", traps: ["see vs sea"], tip: "see (melihat) vs sea (laut)." },
+      { id: "06", text: "Come here so you can hear the manager.", traps: ["here vs hear"], tip: "here (di sini) vs hear (mendengar)." },
+      { id: "07", text: "Please buy coffee by two o'clock today.", traps: ["buy vs by", "two vs to"], tip: "buy (membeli) vs by (sebelum/oleh)." },
+      { id: "08", text: "Check the mail from our male client now.", traps: ["mail vs male"], tip: "mail (surat/email) vs male (pria)." },
+      { id: "09", text: "Our team meeting starts in one hour.", traps: ["hour vs our", "one vs won"], tip: "our (milik kita) vs hour (jam); one (1) vs won (menang)." },
+      { id: "10", text: "Wear your clean suit where clients can see.", traps: ["wear vs where", "see vs sea"], tip: "wear (memakai) vs where (di mana)." },
+      { id: "11", text: "Sign the bank check before you leave here.", traps: ["check vs cheque", "here vs hear"], tip: "check (cek bank) vs cheque (ejaan UK)." },
+      { id: "12", text: "Take a short break before you fix the brake.", traps: ["break vs brake"], tip: "break (istirahat) vs brake (rem)." },
+      { id: "13", text: "We won first prize for one big project.", traps: ["won vs one", "for vs four"], tip: "won (menang) vs one (satu)." },
+      { id: "14", text: "She sent every cent to pay the tax.", traps: ["sent vs cent"], tip: "sent (mengirim) vs cent (sen uang)." },
+      { id: "15", text: "Please wait here to check the box weight.", traps: ["wait vs weight", "here vs hear"], tip: "wait (menunggu) vs weight (berat)." },
+      { id: "16", text: "I know there is no budget for lunch.", traps: ["know vs no", "there vs their"], tip: "know (tahu) vs no (tidak ada)." }
+    ];
+
+    const LOCK_PREFIX = "hired_corp_memo_destroyed_";
+
+    // =========================================================================
+    // 2. WEB AUDIO API SOUND EFFECTS (SAFE FALLBACK)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playIntelTone(kind) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        if (kind === "reveal") {
+          [587.33, 880].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, now + i * 0.1);
+            gain.gain.setValueAtTime(0.001, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.1 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.38);
+          });
+        } else if (kind === "tick") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(920, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (kind === "destruct") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.42);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. MODE ROUTER (#memo-XX vs TEACHER DASHBOARD)
+    // =========================================================================
+    function getMemoIdFromHash() {
+      const hash = (window.location.hash || "").trim().toLowerCase();
+      const match = hash.match(/^#memo-(\d{1,2})$/);
+      if (!match) return null;
+      const padded = match[1].padStart(2, "0");
+      return MEMO_DATABASE.find(m => m.id === padded) ? padded : null;
+    }
+
+    function routeApplication() {
+      const memoId = getMemoIdFromHash();
+      const studentEl = document.getElementById("studentMobileView");
+      const teacherEl = document.getElementById("teacherDashboard");
+
+      if (memoId) {
+        document.body.classList.add("student-mode");
+        teacherEl.classList.add("hidden");
+        studentEl.classList.remove("hidden");
+        initStudentMobileMode(memoId);
+      } else {
+        document.body.classList.remove("student-mode");
+        studentEl.classList.add("hidden");
+        teacherEl.classList.remove("hidden");
+        initTeacherDashboard();
+      }
+    }
+
+    window.addEventListener("hashchange", routeApplication);
+
+    // =========================================================================
+    // 4. STUDENT MOBILE SELF-DESTRUCT MODE LOGIC
+    // =========================================================================
+    let activeMobileMemoId = null;
+    let mobileCountdownTimer = null;
+
+    function isMemoLocked(memoId) {
+      try {
+        return localStorage.getItem(LOCK_PREFIX + memoId) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setMemoLocked(memoId, locked) {
+      try {
+        if (locked) {
+          localStorage.setItem(LOCK_PREFIX + memoId, "1");
+        } else {
+          localStorage.removeItem(LOCK_PREFIX + memoId);
+        }
+      } catch (e) {}
+    }
+
+    function initStudentMobileMode(memoId) {
+      if (mobileCountdownTimer) {
+        clearInterval(mobileCountdownTimer);
+        mobileCountdownTimer = null;
+      }
+      activeMobileMemoId = memoId;
+      document.getElementById("mobileEnvBadge").textContent = `ENVELOPE #${memoId}`;
+
+      if (isMemoLocked(memoId)) {
+        renderMobileDestroyedScreen(true);
+      } else {
+        renderMobileSealedScreen(memoId);
+      }
+    }
+
+    function renderMobileSealedScreen(memoId) {
+      const stage = document.getElementById("mobileStageArea");
+      stage.innerHTML = `
+        <div class="w-20 h-20 rounded-3xl bg-amber-500/15 border-2 border-amber-400/50 text-amber-400 flex items-center justify-center text-4xl mb-5 shadow-lg">
+          <i class="fa-solid fa-envelope-open-text"></i>
+        </div>
+
+        <span class="font-mono-intel text-[11px] font-extrabold tracking-widest uppercase px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 mb-3">
+          CONFIDENTIAL DISPATCH &bull; #${memoId}
+        </span>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Secret Office Memo
+        </h1>
+        <p class="text-sm text-slate-400 mt-2 max-w-xs leading-relaxed">
+          You have <strong class="text-amber-300">10.0 seconds</strong> to read this memo once revealed. After 10 seconds, it will self-destruct!
+        </p>
+
+        <button onclick="revealMobileMemo('${memoId}')" class="btn-beacon mt-8 w-full py-5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-2xl cursor-pointer flex items-center justify-center gap-3">
+          <i class="fa-solid fa-eye text-xl"></i>
+          <span>TAP TO REVEAL MEMO (10s)</span>
+        </button>
+
+        <p class="font-mono-intel text-[11px] text-slate-500 mt-5">
+          Do NOT show your screen to rival teams.
+        </p>
+      `;
+    }
+
+    function revealMobileMemo(memoId) {
+      const memoObj = MEMO_DATABASE.find(m => m.id === memoId);
+      if (!memoObj) return;
+
+      // Immediately mark locked so refreshing mid-read cannot bypass the 10s limit
+      setMemoLocked(memoId, true);
+      playIntelTone("reveal");
+
+      const stage = document.getElementById("mobileStageArea");
+      stage.innerHTML = `
+        <div class="w-full flex flex-col gap-5">
+          <!-- Countdown Header -->
+          <div class="bg-slate-900/95 border border-amber-500/40 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-intel text-xs font-extrabold text-amber-400 uppercase tracking-wider">
+                <i class="fa-solid fa-radiation mr-1 animate-spin"></i> SELF-DESTRUCT IN
+              </span>
+              <span id="mobileTimerText" class="font-mono-intel text-3xl font-extrabold text-amber-300">
+                10.0s
+              </span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
+              <div id="mobileTimerBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-100" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- High-Contrast Memo Sentence Card -->
+          <div class="bg-white text-slate-950 rounded-3xl p-6 sm:p-7 shadow-2xl border-4 border-amber-400 text-left">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+              <span class="font-mono-intel text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+                MANAGER'S MEMO #${memoId}
+              </span>
+              <span class="font-mono-intel text-[10px] font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-700">
+                MEMORIZE NOW
+              </span>
+            </div>
+            <p class="text-2xl sm:text-[26px] font-extrabold leading-snug text-slate-950">
+              "${escapeHtml(memoObj.text)}"
+            </p>
+          </div>
+
+          <p class="text-xs text-slate-400 font-medium">
+            Read silently! Walk to the next desk as soon as it locks.
+          </p>
+        </div>
+      `;
+
+      let remainingMs = 10000;
+      let lastWholeSec = 10;
+
+      mobileCountdownTimer = setInterval(() => {
+        remainingMs -= 100;
+        if (remainingMs < 0) remainingMs = 0;
+
+        const secFloat = (remainingMs / 1000).toFixed(1);
+        const wholeSec = Math.ceil(remainingMs / 1000);
+        const pct = (remainingMs / 10000) * 100;
+
+        const timerTextEl = document.getElementById("mobileTimerText");
+        const timerBarEl = document.getElementById("mobileTimerBar");
+
+        if (timerTextEl) {
+          timerTextEl.textContent = `${secFloat}s`;
+          if (remainingMs <= 3000) {
+            timerTextEl.classList.remove("text-amber-300");
+            timerTextEl.classList.add("text-rose-400");
+          }
+        }
+        if (timerBarEl) {
+          timerBarEl.style.width = `${pct}%`;
+        }
+
+        // Tick audio cues in final 3 seconds
+        if (wholeSec !== lastWholeSec && wholeSec <= 3 && wholeSec > 0) {
+          playIntelTone("tick");
+        }
+        lastWholeSec = wholeSec;
+
+        if (remainingMs <= 0) {
+          clearInterval(mobileCountdownTimer);
+          mobileCountdownTimer = null;
+          playIntelTone("destruct");
+          renderMobileDestroyedScreen(false);
+        }
+      }, 100);
+    }
+
+    function renderMobileDestroyedScreen(wasAlreadyLocked) {
+      const stage = document.getElementById("mobileStageArea");
+      stage.innerHTML = `
+        <div class="w-full rounded-3xl bg-rose-950/55 border-2 border-rose-500/70 p-6 sm:p-7 shadow-2xl flex flex-col items-center text-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-400 text-rose-400 flex items-center justify-center text-3xl">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+          </div>
+
+          <span class="font-mono-intel text-[11px] font-extrabold tracking-widest uppercase px-3 py-1 rounded-full bg-rose-500 text-white">
+            ${wasAlreadyLocked ? "ALREADY VIEWED & DESTROYED" : "MEMO SELF-DESTRUCTED / CLASSIFIED"}
+          </span>
+
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-tight">
+            Message Purged From Device
+          </h2>
+
+          <div class="w-full rounded-2xl bg-slate-900/90 border border-slate-700 p-4 text-left space-y-2">
+            <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
+              <i class="fa-solid fa-person-walking"></i> Next Action:
+            </div>
+            <p class="text-sm font-bold text-white leading-relaxed">
+              Walk to the next desk and whisper the memo!
+            </p>
+            <p class="text-xs text-emerald-300 font-semibold">
+              <i class="fa-solid fa-comment-dots mr-1"></i> (1x Clarification allowed: "Sorry, can you repeat that?" / "How do you spell ___?")
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function teacherResetSingleLock() {
+      if (!activeMobileMemoId) return;
+      setMemoLocked(activeMobileMemoId, false);
+      initStudentMobileMode(activeMobileMemoId);
+      showToast("Envelope Unlocked", `Envelope #${activeMobileMemoId} reset for replay.`, "🔓");
+    }
+
+    // =========================================================================
+    // 5. TEACHER DASHBOARD: QR GENERATOR & BOARD ANSWER KEY
+    // =========================================================================
+    let teacherInitialized = false;
+    let boardTeamCount = 3;
+    let boardTeams = [];
+    let revealedAnswerIds = new Set();
+
+    function initTeacherDashboard() {
+      const baseInput = document.getElementById("baseUrlInput");
+      if (!teacherInitialized) {
+        const cleanCurrentUrl = window.location.href.split("#")[0];
+        baseInput.value = cleanCurrentUrl;
+
+        if (window.location.protocol === "file:") {
+          document.getElementById("localFileWarning").classList.remove("hidden");
+        }
+
+        initBoardTeamsData();
+        teacherInitialized = true;
+      }
+      renderQRGrid();
+      renderBoardTeams();
+      renderAnswerKeyGrid();
+    }
+
+    function switchTeacherTab(tab) {
+      const qrSec = document.getElementById("qrCardsSection");
+      const boardSec = document.getElementById("boardControlSection");
+      const qrBtn = document.getElementById("tabQrBtn");
+      const boardBtn = document.getElementById("tabBoardBtn");
+
+      if (tab === "qr") {
+        qrSec.classList.remove("hidden");
+        boardSec.classList.add("hidden");
+        boardSec.classList.remove("flex");
+        qrBtn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition cursor-pointer";
+        boardBtn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer";
+      } else {
+        qrSec.classList.add("hidden");
+        boardSec.classList.remove("hidden");
+        boardSec.classList.add("flex");
+        boardBtn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition cursor-pointer";
+        qrBtn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer";
+      }
+    }
+
+    function getCleanBaseUrl() {
+      let val = (document.getElementById("baseUrlInput").value || "").trim();
+      if (!val) val = window.location.href.split("#")[0];
+      return val.split("#")[0];
+    }
+
+    function regenerateAllQRCodes() {
+      renderQRGrid();
+      showToast("QR Codes Updated", "All 16 QR codes regenerated with your Base URL.", "✅");
+    }
+
+    function renderQRGrid() {
+      const grid = document.getElementById("qrGrid");
+      const baseUrl = getCleanBaseUrl();
+
+      grid.innerHTML = MEMO_DATABASE.map(memo => {
+        const targetUrl = `${baseUrl}#memo-${memo.id}`;
+        return `
+          <div class="qr-slip-card bg-white rounded-2xl p-4 shadow-md border-2 border-slate-200 flex flex-col items-center justify-between gap-2.5 text-center">
+            <div class="w-full flex items-center justify-between border-b border-slate-200 pb-1.5">
+              <span class="font-mono-intel text-xs font-extrabold text-slate-900">
+                ENVELOPE #${memo.id}
+              </span>
+              <span class="confidential-stamp px-1.5 py-0.5 rounded font-mono-intel text-[9px] font-extrabold">
+                TOP SECRET
+              </span>
+            </div>
+
+            <!-- QR Code Container -->
+            <div id="qr-holder-${memo.id}" class="qr-canvas-holder my-1 p-2 bg-white rounded-xl border border-slate-200 flex items-center justify-center min-h-[146px] min-w-[146px]"></div>
+
+            <div class="w-full">
+              <div class="font-mono-intel text-[10px] font-bold text-slate-600 uppercase">
+                Scan &bull; Read 10s &bull; Whisper
+              </div>
+              <div class="text-[9px] text-slate-400 truncate mt-0.5" title="${escapeHtml(targetUrl)}">
+                #memo-${memo.id}
+              </div>
+            </div>
+
+            <button onclick="previewMobileEnvelope('${memo.id}')" class="no-print w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+              <span>Preview Mobile View</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // Generate QR codes via QRCode.js with safe fallback
+      MEMO_DATABASE.forEach(memo => {
+        const holder = document.getElementById(`qr-holder-${memo.id}`);
+        if (!holder) return;
+        holder.innerHTML = "";
+        const targetUrl = `${baseUrl}#memo-${memo.id}`;
+
+        if (typeof QRCode !== "undefined") {
+          try {
+            new QRCode(holder, {
+              text: targetUrl,
+              width: 132,
+              height: 132,
+              colorDark: "#0f172a",
+              colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (e) {
+            renderFallbackQrCanvas(holder, memo.id);
+          }
+        } else {
+          renderFallbackQrCanvas(holder, memo.id);
+        }
+      });
+    }
+
+    function renderFallbackQrCanvas(container, memoId) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 132;
+      canvas.height = 132;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 132, 132);
+      ctx.fillStyle = "#0f172a";
+      // Deterministic visual matrix fallback
+      let seed = parseInt(memoId, 10) * 37;
+      for (let r = 0; r < 11; r++) {
+        for (let c = 0; c < 11; c++) {
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          if (seed % 2 === 0) {
+            ctx.fillRect(10 + c * 10, 10 + r * 10, 8, 8);
+          }
+        }
+      }
+      container.appendChild(canvas);
+    }
+
+    function previewMobileEnvelope(memoId) {
+      // Clear any previous local lock so teacher can preview cleanly
+      setMemoLocked(memoId, false);
+      window.location.hash = `#memo-${memoId}`;
+    }
+
+    // =========================================================================
+    // 6. BOARD ANSWER KEY & 3/4 TEAMS SCOREBOARD
+    // =========================================================================
+    const BOARD_TEAM_TEMPLATES = [
+      { id: "alpha", name: "Team Alpha", dept: "Marketing", icon: "📢", accent: "text-sky-400" },
+      { id: "bravo", name: "Team Bravo", dept: "Finance", icon: "📊", accent: "text-emerald-400" },
+      { id: "charlie", name: "Team Charlie", dept: "HR Dept", icon: "🤝", accent: "text-amber-400" },
+      { id: "delta", name: "Team Delta", dept: "Operations", icon: "🚀", accent: "text-indigo-400" }
+    ];
+
+    function initBoardTeamsData() {
+      boardTeams = BOARD_TEAM_TEMPLATES.slice(0, boardTeamCount).map(t => ({
+        ...t,
+        score: 0,
+        clarificationUsed: false
+      }));
+    }
+
+    function setBoardTeamCount(count) {
+      boardTeamCount = count;
+      const b3 = document.getElementById("boardBtn3Teams");
+      const b4 = document.getElementById("boardBtn4Teams");
+      if (count === 3) {
+        b3.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer";
+        b4.className = "px-3 py-1 rounded-lg text-xs font-extrabold text-slate-300 hover:bg-slate-700 cursor-pointer";
+      } else {
+        b4.className = "px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 cursor-pointer";
+        b3.className = "px-3 py-1 rounded-lg text-xs font-extrabold text-slate-300 hover:bg-slate-700 cursor-pointer";
+      }
+      initBoardTeamsData();
+      renderBoardTeams();
+    }
+
+    function resetBoardTeams() {
+      initBoardTeamsData();
+      renderBoardTeams();
+      showToast("Scoreboard Reset", "Scores reset to 0 and 1x Clarification tokens restored.", "🔄");
+    }
+
+    function addBoardPoints(idx, pts) {
+      if (!boardTeams[idx]) return;
+      boardTeams[idx].score += pts;
+      playIntelTone("reveal");
+      renderBoardTeams();
+      showToast(`+${pts} Points!`, `${boardTeams[idx].name} scored +${pts} pts!`, "🏆");
+    }
+
+    function toggleBoardClarification(idx) {
+      if (!boardTeams[idx]) return;
+      boardTeams[idx].clarificationUsed = !boardTeams[idx].clarificationUsed;
+      playIntelTone("tick");
+      renderBoardTeams();
+    }
+
+    function renderBoardTeams() {
+      const grid = document.getElementById("boardTeamsGrid");
+      grid.innerHTML = boardTeams.map((t, idx) => `
+        <div class="rounded-2xl bg-slate-800/95 border border-slate-700 p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-extrabold text-sm text-white flex items-center gap-1.5">
+                <span>${t.icon}</span>
+                <span>${t.name}</span>
+              </div>
+              <div class="text-[11px] text-slate-400">${t.dept}</div>
+            </div>
+            <div class="font-mono-intel text-2xl font-extrabold ${t.accent}">${t.score}</div>
+          </div>
+
+          <button onclick="toggleBoardClarification(${idx})" class="w-full py-1.5 px-2.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${t.clarificationUsed ? 'bg-slate-900 border-slate-700 text-slate-500 line-through' : 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'}">
+            <i class="fa-solid fa-comment-dots mr-1"></i>
+            ${t.clarificationUsed ? '1x Clarification Used' : '1x Clarification Ready'}
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="addBoardPoints(${idx}, 100)" class="py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs cursor-pointer">
+              +100 Perfect
+            </button>
+            <button onclick="addBoardPoints(${idx}, 50)" class="py-1.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 font-extrabold text-xs cursor-pointer">
+              +50 Typo
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleAnswerReveal(memoId) {
+      if (revealedAnswerIds.has(memoId)) {
+        revealedAnswerIds.delete(memoId);
+      } else {
+        revealedAnswerIds.add(memoId);
+        playIntelTone("reveal");
+      }
+      renderAnswerKeyGrid();
+    }
+
+    function hideAllAnswerKeys() {
+      revealedAnswerIds.clear();
+      renderAnswerKeyGrid();
+    }
+
+    function highlightTraps(sentence, traps) {
+      const words = new Set();
+      traps.forEach(pair => {
+        pair.split(/vs|\/|,/i).forEach(w => {
+          const clean = w.replace(/\(.*?\)/g, "").trim().toLowerCase();
+          if (clean.length >= 2) words.add(clean);
+        });
+      });
+      return sentence.split(/(\b[a-zA-Z']+\b)/g).map(tok => {
+        if (words.has(tok.toLowerCase())) {
+          return `<mark class="bg-amber-200 text-amber-950 font-extrabold px-1.5 py-0.5 rounded border border-amber-400">${escapeHtml(tok)}</mark>`;
+        }
+        return escapeHtml(tok);
+      }).join("");
+    }
+
+    function renderAnswerKeyGrid() {
+      const grid = document.getElementById("answerKeyGrid");
+      grid.innerHTML = MEMO_DATABASE.map(m => {
+        const isOpen = revealedAnswerIds.has(m.id);
+        return `
+          <div class="rounded-2xl border-2 ${isOpen ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50'} p-4 flex flex-col justify-between gap-2.5 transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-intel text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300">
+                ENVELOPE #${m.id}
+              </span>
+              <button onclick="toggleAnswerReveal('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${isOpen ? 'bg-slate-200 text-slate-800' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                <i class="fa-solid ${isOpen ? 'fa-eye-slash' : 'fa-eye'} mr-1"></i>
+                ${isOpen ? 'Hide Answer' : 'Reveal on Board'}
+              </button>
+            </div>
+
+            ${isOpen ? `
+              <div class="space-y-2 pt-1">
+                <p class="text-base font-extrabold text-slate-900 leading-snug">
+                  "${highlightTraps(m.text, m.traps)}"
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${m.traps.map(tr => `
+                    <span class="font-mono-intel text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300">
+                      ${escapeHtml(tr)}
+                    </span>
+                  `).join("")}
+                </div>
+                <p class="text-xs text-slate-600">💡 ${escapeHtml(m.tip)}</p>
+              </div>
+            ` : `
+              <p class="text-xs text-slate-400 italic py-1">
+                <i class="fa-solid fa-lock mr-1"></i> Hidden until team finishes writing on the whiteboard.
+              </p>
+            `}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 7. 4-STAGE ANIMATED TUTORIAL MODAL
+    // =========================================================================
+    const TUT_STEPS = [
+      {
+        badge: "STEP 1 OF 4 • SCAN & READ (10s)",
+        title: "Scan Envelope QR & Read for 10 Seconds",
+        desc: "Runner 1 picks any QR envelope card at Table A and scans it with their phone. Tap 'Reveal Memo (10s)' — the sentence self-destructs automatically after 10 seconds!",
+        visual: `
+          <div class="bg-slate-900 rounded-2xl p-5 text-white border border-slate-700 flex items-center justify-center gap-6 min-h-[155px]">
+            <div class="flex flex-col items-center">
+              <div class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl font-extrabold shadow">
+                <i class="fa-solid fa-qrcode"></i>
+              </div>
+              <span class="font-mono-intel text-[10px] text-amber-300 mt-1.5">SCAN #04</span>
+            </div>
+            <i class="fa-solid fa-arrow-right text-slate-500"></i>
+            <div class="bg-slate-950 border-2 border-amber-400 rounded-2xl p-3.5 max-w-[220px]">
+              <div class="flex justify-between font-mono-intel text-[10px] text-rose-400 font-bold mb-1">
+                <span>SELF-DESTRUCT</span>
+                <span>10.0s</span>
+              </div>
+              <p class="text-xs font-extrabold text-white">"We need four new chairs for the weekend."</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: "STEP 2 OF 4 • WALK & WHISPER",
+        title: "Walk Across & Whisper Secretly",
+        desc: "Once the phone screen locks to 'MEMO SELF-DESTRUCTED', Runner 1 walks to the next desk and whispers the sentence quietly so rival teams cannot hear.",
+        visual: `
+          <div class="bg-slate-900 rounded-2xl p-5 text-white border border-slate-700 flex flex-col justify-center min-h-[155px]">
+            <div class="relative h-20 flex items-center px-4">
+              <div class="flex flex-col items-center">
+                <div class="w-11 h-11 rounded-xl bg-rose-950 border border-rose-500 text-rose-400 flex items-center justify-center text-lg">🔥</div>
+                <span class="text-[10px] text-slate-400 mt-1">Locked Phone</span>
+              </div>
+              <div class="anim-walk flex flex-col items-center -ml-2">
+                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold mb-1">Whispering... 🤫</span>
+                <div class="w-11 h-11 rounded-full bg-sky-500 text-white flex items-center justify-center text-xl">🏃</div>
+              </div>
+              <div class="ml-auto flex flex-col items-center">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl">👂</div>
+                <span class="text-[10px] text-emerald-300 font-bold mt-1">Writer 2</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: "STEP 3 OF 4 • 1x CLARIFICATION",
+        title: "Use Your Team's 1x Clarification Lifeline",
+        desc: "Unsure about a tricky word? The listener can spend their team's 1x Clarification token to ask ONE English question before writing on the board.",
+        visual: `
+          <div class="bg-slate-900 rounded-2xl p-5 text-white border border-slate-700 flex flex-col items-center justify-center gap-3 min-h-[155px]">
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-extrabold">
+              <i class="fa-solid fa-comment-dots mr-1"></i> 1x CLARIFICATION LIFELINE
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full text-center">
+              <div class="bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-xs font-bold text-amber-200">"Sorry, can you repeat that?"</div>
+              <div class="bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-xs font-bold text-sky-200">"How do you spell ___?"</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        badge: "STEP 4 OF 4 • WHITEBOARD SHOWDOWN",
+        title: "Write on the Whiteboard & Beat Homophones!",
+        desc: "The final teammate writes the exact sentence on the whiteboard. Watch out for homophone traps (four vs for, week vs weak) to earn +100 points!",
+        visual: `
+          <div class="bg-slate-900 rounded-2xl p-5 text-white border border-slate-700 flex flex-col items-center justify-center gap-3 min-h-[155px]">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl anim-write">✍️</span>
+              <div class="bg-white text-slate-900 rounded-xl px-4 py-3 border-4 border-slate-400">
+                <div class="text-sm font-extrabold">
+                  We need <span class="bg-emerald-200 px-1 rounded">four</span> new chairs <span class="bg-emerald-200 px-1 rounded">for</span> the <span class="bg-emerald-200 px-1 rounded">week</span>end.
+                </div>
+              </div>
+            </div>
+            <div class="text-xs font-extrabold text-amber-300">🏆 +100 Perfect Homophone Spelling &bull; +50 Minor Typo</div>
+          </div>
+        `
+      }
+    ];
+
+    let tutStepIndex = 0;
+
+    function openTutorialModal(idx = 0) {
+      const modal = document.getElementById("tutorialModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      goToTutStep(idx);
+    }
+
+    function closeTutorialModal() {
+      const modal = document.getElementById("tutorialModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goToTutStep(idx) {
+      tutStepIndex = Math.max(0, Math.min(TUT_STEPS.length - 1, idx));
+      const s = TUT_STEPS[tutStepIndex];
+
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`tutStepBtn${i}`);
+        if (i === tutStepIndex) {
+          b.className = "py-1.5 px-2 rounded-xl text-xs font-extrabold text-center cursor-pointer bg-slate-900 text-amber-300";
+        } else {
+          b.className = "py-1.5 px-2 rounded-xl text-xs font-bold text-center cursor-pointer bg-white text-slate-500 border border-slate-200";
+        }
+      }
+
+      document.getElementById("tutorialBody").innerHTML = `
+        <div>
+          <span class="font-mono-intel text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">${s.badge}</span>
+          <h4 class="text-xl font-extrabold text-slate-900 mt-2">${s.title}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${s.desc}</p>
+        </div>
+        ${s.visual}
+      `;
+
+      document.getElementById("tutPrevBtn").style.visibility = tutStepIndex === 0 ? "hidden" : "visible";
+      document.getElementById("tutNextBtn").innerHTML = tutStepIndex === 3
+        ? `Ready to Play <i class="fa-solid fa-check ml-1"></i>`
+        : `Next Step <i class="fa-solid fa-arrow-right ml-1"></i>`;
+    }
+
+    function prevTutStep() { if (tutStepIndex > 0) goToTutStep(tutStepIndex - 1); }
+    function nextTutStep() {
+      if (tutStepIndex < 3) goToTutStep(tutStepIndex + 1);
+      else closeTutorialModal();
+    }
+
+    // =========================================================================
+    // 8. UTILITIES & INIT
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    let toastTimeout = null;
+    function showToast(title, msg, icon = "🔔") {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastMessage").textContent = msg;
+      document.getElementById("toastIcon").textContent = icon;
+      box.classList.remove("translate-y-24", "opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add("translate-y-24", "opacity-0"), 3200);
+    }
+
+    window.onload = function () {
+      routeApplication();
+    };
+  </script>
+</body>
+</html>
