@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Five Personality Test</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth custom fade transitions */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom radio button active ring */
+        .option-btn:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                    5
+                </div>
+                <span class="font-bold text-lg tracking-tight text-slate-900">Big Five Personality Test</span>
+            </div>
+            <span id="header-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                25 Questions • ~3 Mins
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+        <!-- Custom Notification / Toast Box (Replaces alert) -->
+        <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white px-5 py-3 rounded-xl shadow-lg font-medium text-sm flex items-center gap-2 transition-all">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <span id="toast-message">Please answer all questions on this page first.</span>
+        </div>
+
+        <!-- 1. WELCOME SCREEN -->
+        <section id="welcome-screen" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-10 fade-in">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-5">
+                <span>✨ Free Psychology Quiz</span>
+            </div>
+            
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+                Discover Your Main Personality Trait
+            </h1>
+            
+            <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-8">
+                Everyone has a unique personality. Psychologists group human personality into <strong>5 main traits</strong>. Answer 25 short statements honestly to see which trait describes you best!
+            </p>
+
+            <!-- 5 Traits Preview Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-8">
+                <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-100 flex items-start gap-3">
+                    <span class="text-2xl">🎨</span>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">1. Openness</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">Curious, creative, and loves trying new things.</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100 flex items-start gap-3">
+                    <span class="text-2xl">🗣️</span>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">2. Extraversion</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">Outgoing, energetic, and enjoys talking with people.</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-start gap-3">
+                    <span class="text-2xl">📋</span>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">3. Conscientiousness</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">Organized, careful, hardworking, and plans ahead.</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-start gap-3">
+                    <span class="text-2xl">🧘</span>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">4. Emotional Stability</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">Calm, relaxed, and handles stress well.</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100 flex items-start gap-3 sm:col-span-2">
+                    <span class="text-2xl">🤝</span>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">5. Agreeableness</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">Kind, helpful, trusting, and cares about others' feelings.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Box -->
+            <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/70 mb-8">
+                <h2 class="font-bold text-slate-900 text-sm mb-2">How it works:</h2>
+                <ul class="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
+                    <li>Read each sentence and choose how much you agree or disagree.</li>
+                    <li>There are no right or wrong answers—just be yourself!</li>
+                    <li>Answer all 25 questions (5 questions per page).</li>
+                </ul>
+            </div>
+
+            <button id="start-btn" class="w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 text-base cursor-pointer">
+                <span>Start Personality Test</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </button>
+        </section>
+
+        <!-- 2. QUIZ SCREEN -->
+        <section id="quiz-screen" class="hidden fade-in">
+            <!-- Progress Header Card -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 mb-6">
+                <div class="flex items-center justify-between text-sm font-medium mb-2.5">
+                    <span id="step-label" class="text-indigo-600 font-bold">Page 1 of 5</span>
+                    <span id="answered-label" class="text-slate-500">0 of 25 answered</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questions-container" class="space-y-5 mb-8">
+                <!-- Questions will be dynamically injected here -->
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center justify-between gap-4">
+                <button id="prev-btn" class="px-6 py-3.5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    ← Previous
+                </button>
+                <button id="next-btn" class="px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition-all cursor-pointer">
+                    Next Page →
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. RESULTS SCREEN -->
+        <section id="results-screen" class="hidden fade-in space-y-6">
+            
+            <!-- Primary Dominant Trait Hero Card -->
+            <div id="dominant-card" class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-10 relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-4">
+                    🏆 Your Primary Personality Result
+                </div>
+                
+                <div id="dominant-content">
+                    <!-- Dynamic dominant trait summary injected here -->
+                </div>
+            </div>
+
+            <!-- Full Breakdown of All 5 Traits -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <h2 class="text-xl font-extrabold text-slate-900 mb-2">Your Full 5-Trait Breakdown</h2>
+                <p class="text-sm text-slate-600 mb-6">
+                    Everyone has a mix of all five traits. Here is how high or low you scored on each one:
+                </p>
+
+                <div id="breakdown-container" class="space-y-6">
+                    <!-- Dynamic trait breakdown bars injected here -->
+                </div>
+            </div>
+
+            <!-- Retake Test Card -->
+            <div class="bg-indigo-50/80 rounded-3xl border border-indigo-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Want to try again?</h3>
+                    <p class="text-sm text-slate-600">You can reset your answers and retake the test anytime.</p>
+                </div>
+                <button id="retake-btn" class="w-full sm:w-auto px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl shadow-sm transition-all text-sm cursor-pointer shrink-0">
+                    ↻ Retake Test
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-6 mt-12">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+            Big Five Personality Model (OCEAN) • Designed in simple, easy-to-read English for self-discovery.
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * BIG FIVE PERSONALITY TRAITS DATA & DEFINITIONS
+         * Traits:
+         * - open: Openness to Experience
+         * - extra: Extraversion
+         * - consc: Conscientiousness
+         * - stable: Emotional Stability (Reverse of Neuroticism)
+         * - agree: Agreeableness
+         */
+        const TRAITS = {
+            open: {
+                id: 'open',
+                name: 'Openness',
+                shortTitle: 'Open to New Things',
+                emoji: '🎨',
+                colorBg: 'bg-purple-600',
+                colorLight: 'bg-purple-50',
+                colorText: 'text-purple-700',
+                colorBorder: 'border-purple-200',
+                summary: 'You are curious, imaginative, and love exploring new ideas, art, or adventures. You enjoy thinking outside the box and learning new things.',
+                highDesc: 'High Score: Creative, open-minded, loves trying new experiences, and enjoys art or deep ideas.',
+                lowDesc: 'Low Score: Practical, prefers familiar routines, traditional, and likes clear, simple facts over abstract ideas.'
+            },
+            extra: {
+                id: 'extra',
+                name: 'Extraversion',
+                shortTitle: 'Outgoing & Social',
+                emoji: '🗣️',
+                colorBg: 'bg-amber-500',
+                colorLight: 'bg-amber-50',
+                colorText: 'text-amber-700',
+                colorBorder: 'border-amber-200',
+                summary: 'You get energy from being around other people. You are friendly, talkative, and enjoy social gatherings and meeting new friends.',
+                highDesc: 'High Score: Outgoing, full of energy, enjoys being the center of attention, and feels excited around people.',
+                lowDesc: 'Low Score (Introverted): Quiet, thoughtful, needs alone time to recharge energy, and prefers deep talks with a few close friends.'
+            },
+            consc: {
+                id: 'consc',
+                name: 'Conscientiousness',
+                shortTitle: 'Organized & Careful',
+                emoji: '📋',
+                colorBg: 'bg-blue-600',
+                colorLight: 'bg-blue-50',
+                colorText: 'text-blue-700',
+                colorBorder: 'border-blue-200',
+                summary: 'You are disciplined, reliable, and well-organized. You like making plans, finishing tasks on time, and paying attention to details.',
+                highDesc: 'High Score: Organized, punctual (on time), hardworking, careful, and always thinks before acting.',
+                lowDesc: 'Low Score: Spontaneous, relaxed about rules or schedules, sometimes messy, and may delay tasks until later.'
+            },
+            stable: {
+                id: 'stable',
+                name: 'Emotional Stability',
+                shortTitle: 'Calm & Relaxed',
+                emoji: '🧘',
+                colorBg: 'bg-emerald-600',
+                colorLight: 'bg-emerald-50',
+                colorText: 'text-emerald-700',
+                colorBorder: 'border-emerald-200',
+                summary: 'You stay calm and confident even when life gets stressful. You do not worry easily and can handle difficult problems with a clear mind.',
+                highDesc: 'High Score (Stable): Calm, confident, does not panic easily, and handles stress very well.',
+                lowDesc: 'Low Score (Sensitive): Easily worried or anxious, sensitive to stress, and moods can change quickly under pressure.'
+            },
+            agree: {
+                id: 'agree',
+                name: 'Agreeableness',
+                shortTitle: 'Friendly & Kind',
+                emoji: '🤝',
+                colorBg: 'bg-rose-500',
+                colorLight: 'bg-rose-50',
+                colorText: 'text-rose-700',
+                colorBorder: 'border-rose-200',
+                summary: 'You are warm, kind, and care deeply about other people. You like helping others, working together, and keeping peace in your relationships.',
+                highDesc: 'High Score: Caring, helpful, trusting, cooperative, and avoids arguments or fights.',
+                lowDesc: 'Low Score: Direct, competitive, skeptical, and puts logic or personal goals ahead of pleasing everyone.'
+            }
+        };
+
+        /**
+         * 25 QUESTIONS (5 per trait, interleaved across pages for better test validity)
+         * reverse: true means Strongly Disagree = 5 points, Strongly Agree = 1 point
+         */
+        const QUESTIONS = [
+            // Page 1
+            { id: 1, trait: 'extra', reverse: false, text: 'I enjoy talking to many different people at parties or events.' },
+            { id: 2, trait: 'agree', reverse: false, text: 'I care about other people’s feelings and like to help them.' },
+            { id: 3, trait: 'consc', reverse: false, text: 'I like to keep my things neat, clean, and well-organized.' },
+            { id: 4, trait: 'stable', reverse: false, text: 'I stay calm and relaxed even in stressful situations.' },
+            { id: 5, trait: 'open', reverse: false, text: 'I have a strong imagination and love coming up with new ideas.' },
+
+            // Page 2
+            { id: 6, trait: 'extra', reverse: true, text: 'I prefer to stay quiet and keep to myself in a group.' },
+            { id: 7, trait: 'agree', reverse: true, text: 'I find it hard to trust people and often question their motives.' },
+            { id: 8, trait: 'consc', reverse: true, text: 'I often leave my tasks or chores until the very last minute.' },
+            { id: 9, trait: 'stable', reverse: true, text: 'I worry a lot about small things going wrong.' },
+            { id: 10, trait: 'open', reverse: true, text: 'I prefer doing things the traditional way rather than trying new methods.' },
+
+            // Page 3
+            { id: 11, trait: 'extra', reverse: false, text: 'I feel full of energy when I spend time around other people.' },
+            { id: 12, trait: 'agree', reverse: false, text: 'I try to be kind and polite to everyone I meet.' },
+            { id: 13, trait: 'consc', reverse: false, text: 'I always finish my work carefully and check for mistakes.' },
+            { id: 14, trait: 'stable', reverse: false, text: 'My mood stays steady and balanced most of the time.' },
+            { id: 15, trait: 'open', reverse: false, text: 'I love learning about art, music, books, or new cultures.' },
+
+            // Page 4
+            { id: 16, trait: 'extra', reverse: false, text: 'I am usually the first person to start a conversation.' },
+            { id: 17, trait: 'agree', reverse: false, text: 'I forgive people easily when they make a mistake.' },
+            { id: 18, trait: 'consc', reverse: false, text: 'I like making a clear plan or schedule before starting a project.' },
+            { id: 19, trait: 'stable', reverse: true, text: 'I get nervous or upset easily when things do not go as planned.' },
+            { id: 20, trait: 'open', reverse: false, text: 'I enjoy trying new foods, visiting new places, and having adventures.' },
+
+            // Page 5
+            { id: 21, trait: 'extra', reverse: true, text: 'Being in a large crowd makes me feel tired quickly.' },
+            { id: 22, trait: 'agree', reverse: true, text: 'I can be blunt or overly critical when someone makes an error.' },
+            { id: 23, trait: 'consc', reverse: true, text: 'I sometimes forget to put things back where they belong.' },
+            { id: 24, trait: 'stable', reverse: false, text: 'I rarely feel sad, anxious, or overwhelmed.' },
+            { id: 25, trait: 'open', reverse: true, text: 'I do not enjoy thinking about abstract or philosophical questions.' }
+        ];
+
+        const LIKERT_OPTIONS = [
+            { value: 1, label: 'Strongly Disagree', shortLabel: 'Strongly Disagree' },
+            { value: 2, label: 'Disagree', shortLabel: 'Disagree' },
+            { value: 3, label: 'Neutral', shortLabel: 'Neutral' },
+            { value: 4, label: 'Agree', shortLabel: 'Agree' },
+            { value: 5, label: 'Strongly Agree', shortLabel: 'Strongly Agree' }
+        ];
+
+        // App State
+        let currentPage = 0;
+        const QUESTIONS_PER_PAGE = 5;
+        const totalPages = Math.ceil(QUESTIONS.length / QUESTIONS_PER_PAGE);
+        let answers = {}; // { questionId: 1..5 }
+
+        // DOM Elements
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionsContainer = document.getElementById('questions-container');
+        const stepLabel = document.getElementById('step-label');
+        const answeredLabel = document.getElementById('answered-label');
+        const progressBar = document.getElementById('progress-bar');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const headerBadge = document.getElementById('header-badge');
+        const toastBox = document.getElementById('toast-box');
+        const toastMessage = document.getElementById('toast-message');
+
+        let toastTimeout;
+
+        // Show custom error/info toast
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastBox.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Start Test
+        document.getElementById('start-btn').addEventListener('click', () => {
+            welcomeScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentPage = 0;
+            renderPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Update Progress Bar & Counter
+        function updateProgress() {
+            const answeredCount = Object.keys(answers).length;
+            const percentage = Math.round((answeredCount / QUESTIONS.length) * 100);
+            stepLabel.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+            answeredLabel.textContent = `${answeredCount} of ${QUESTIONS.length} answered`;
+            progressBar.style.width = `${percentage}%`;
+            headerBadge.textContent = `${percentage}% Complete`;
+        }
+
+        // Render Current Page of Questions
+        function renderPage() {
+            updateProgress();
+            questionsContainer.innerHTML = '';
+
+            const startIdx = currentPage * QUESTIONS_PER_PAGE;
+            const endIdx = Math.min(startIdx + QUESTIONS_PER_PAGE, QUESTIONS.length);
+            const pageQuestions = QUESTIONS.slice(startIdx, endIdx);
+
+            pageQuestions.forEach((q, index) => {
+                const selectedVal = answers[q.id];
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl shadow-sm border transition-all p-5 sm:p-6 ${
+                    selectedVal ? 'border-indigo-200' : 'border-slate-200/80'
+                }`;
+
+                // Build Likert scale buttons HTML
+                const optionsHtml = LIKERT_OPTIONS.map(opt => {
+                    const isSelected = selectedVal === opt.value;
+                    let btnStyle = 'border-slate-200 bg-slate-50/70 text-slate-700 hover:bg-slate-100 hover:border-slate-300';
+                    
+                    if (isSelected) {
+                        if (opt.value <= 2) {
+                            btnStyle = 'border-rose-500 bg-rose-50 text-rose-800 font-bold ring-2 ring-rose-500/20';
+                        } else if (opt.value === 3) {
+                            btnStyle = 'border-slate-600 bg-slate-200/80 text-slate-900 font-bold ring-2 ring-slate-500/20';
+                        } else {
+                            btnStyle = 'border-indigo-600 bg-indigo-50 text-indigo-800 font-bold ring-2 ring-indigo-600/20';
+                        }
+                    }
+
+                    return `
+                        <button 
+                            type="button"
+                            data-qid="${q.id}" 
+                            data-val="${opt.value}"
+                            class="option-btn flex-1 py-3 px-2 rounded-xl border text-xs sm:text-sm text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${btnStyle}"
+                        >
+                            <span class="w-5 h-5 rounded-full border flex items-center justify-center text-[11px] ${
+                                isSelected 
+                                    ? 'border-current bg-white font-bold' 
+                                    : 'border-slate-300 text-slate-400'
+                            }">
+                                ${opt.value}
+                            </span>
+                            <span class="leading-tight">${opt.label}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs shrink-0 mt-0.5">
+                            ${q.id}
+                        </span>
+                        <p class="text-base sm:text-lg font-semibold text-slate-900 leading-snug">
+                            ${q.text}
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5 pt-1">
+                        ${optionsHtml}
+                    </div>
+                `;
+
+                questionsContainer.appendChild(card);
+            });
+
+            // Attach click listeners to option buttons
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const target = e.currentTarget;
+                    const qId = parseInt(target.getAttribute('data-qid'), 10);
+                    const val = parseInt(target.getAttribute('data-val'), 10);
+                    answers[qId] = val;
+                    renderPage(); // Re-render to reflect active styling
+                });
+            });
+
+            // Update Navigation Buttons State
+            prevBtn.disabled = currentPage === 0;
+            if (currentPage === totalPages - 1) {
+                nextBtn.textContent = 'See My Personality Result ✨';
+                nextBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'shadow-emerald-200');
+            } else {
+                nextBtn.textContent = 'Next Page →';
+                nextBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'shadow-emerald-200');
+            }
+        }
+
+        // Previous Button Handler
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage--;
+                renderPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+
+        // Next / Submit Button Handler
+        nextBtn.addEventListener('click', () => {
+            const startIdx = currentPage * QUESTIONS_PER_PAGE;
+            const endIdx = Math.min(startIdx + QUESTIONS_PER_PAGE, QUESTIONS.length);
+            const pageQuestions = QUESTIONS.slice(startIdx, endIdx);
+
+            // Validate that all questions on current page are answered
+            const unanswered = pageQuestions.filter(q => !answers[q.id]);
+            if (unanswered.length > 0) {
+                showToast(`Please answer question #${unanswered[0].id} before continuing.`);
+                return;
+            }
+
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                renderPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                calculateAndShowResults();
+            }
+        });
+
+        // Calculate Scores & Display Results
+        function calculateAndShowResults() {
+            const rawScores = { open: 0, extra: 0, consc: 0, stable: 0, agree: 0 };
+
+            QUESTIONS.forEach(q => {
+                const userVal = answers[q.id] || 3;
+                // Reverse scoring: 1->5, 2->4, 3->3, 4->2, 5->1
+                const points = q.reverse ? (6 - userVal) : userVal;
+                rawScores[q.trait] += points;
+            });
+
+            // Convert each trait score (min 5, max 25) to percentage (0% to 100%)
+            const resultsArray = Object.keys(TRAITS).map(key => {
+                const raw = rawScores[key];
+                const percentage = Math.round(((raw - 5) / 20) * 100);
+                let level = 'Moderate';
+                if (percentage >= 65) level = 'High';
+                else if (percentage <= 40) level = 'Low';
+
+                return {
+                    ...TRAITS[key],
+                    raw,
+                    percentage,
+                    level
+                };
+            });
+
+            // Sort traits from highest score to lowest score
+            resultsArray.sort((a, b) => b.percentage - a.percentage);
+
+            // Identify primary dominant trait(s) (handle ties at the top gracefully)
+            const topScore = resultsArray[0].percentage;
+            const topTraits = resultsArray.filter(t => t.percentage === topScore);
+
+            renderResultsScreen(topTraits, resultsArray);
+
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            headerBadge.textContent = 'Test Completed';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render Results UI
+        function renderResultsScreen(topTraits, allResults) {
+            const dominantContent = document.getElementById('dominant-content');
+            const breakdownContainer = document.getElementById('breakdown-container');
+
+            // 1. Primary Dominant Trait Conclusion
+            if (topTraits.length === 1) {
+                const main = topTraits[0];
+                dominantContent.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-5">
+                        <div class="w-16 h-16 rounded-2xl ${main.colorLight} ${main.colorBorder} border flex items-center justify-center text-4xl shrink-0">
+                            ${main.emoji}
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-slate-500">Your Main Personality Style is:</p>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                                ${main.name} <span class="text-indigo-600">(${main.shortTitle})</span>
+                            </h1>
+                        </div>
+                    </div>
+                    <p class="text-slate-700 text-base sm:text-lg leading-relaxed mb-5">
+                        ${main.summary}
+                    </p>
+                    <div class="p-4 rounded-2xl ${main.colorLight} border ${main.colorBorder}">
+                        <p class="text-sm font-semibold ${main.colorText}">
+                            ★ Key Strength: ${main.highDesc.replace('High Score: ', '')}
+                        </p>
+                    </div>
+                `;
+            } else {
+                // Balanced / Tied top traits
+                const names = topTraits.map(t => `${t.emoji} ${t.name}`).join(' & ');
+                const summaries = topTraits.map(t => `
+                    <div class="p-4 rounded-2xl ${t.colorLight} border ${t.colorBorder} mb-3">
+                        <h3 class="font-bold text-slate-900 text-base mb-1">${t.emoji} ${t.name} (${t.shortTitle}) — ${t.percentage}%</h3>
+                        <p class="text-sm text-slate-700">${t.summary}</p>
+                    </div>
+                `).join('');
+
+                dominantContent.innerHTML = `
+                    <p class="text-sm font-medium text-slate-500 mb-1">You have a balanced combination of top traits:</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-4">
+                        ${names}
+                    </h1>
+                    <p class="text-slate-600 text-base mb-5">
+                        Your highest scores are tied! This means both of these personality styles strongly shape how you think, feel, and act every day:
+                    </p>
+                    ${summaries}
+                `;
+            }
+
+            // 2. Full 5-Trait Breakdown List
+            breakdownContainer.innerHTML = allResults.map(trait => {
+                let badgeStyle = 'bg-slate-100 text-slate-700';
+                let interpretation = '';
+
+                if (trait.level === 'High') {
+                    badgeStyle = 'bg-emerald-100 text-emerald-800';
+                    interpretation = trait.highDesc;
+                } else if (trait.level === 'Low') {
+                    badgeStyle = 'bg-amber-100 text-amber-800';
+                    interpretation = trait.lowDesc;
+                } else {
+                    badgeStyle = 'bg-blue-100 text-blue-800';
+                    interpretation = `Moderate Score: You have a healthy balance between high and low ${trait.name.toLowerCase()}. You adapt easily to different situations.`;
+                }
+
+                return `
+                    <div class="p-5 rounded-2xl border border-slate-200/80 bg-slate-50/40">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">${trait.emoji}</span>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base">${trait.name}</h3>
+                                    <span class="text-xs text-slate-500">${trait.shortTitle}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeStyle}">
+                                    ${trait.level}
+                                </span>
+                                <span class="font-extrabold text-slate-900 text-base w-11 text-right">
+                                    ${trait.percentage}%
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-slate-200/80 rounded-full h-3 mb-3 overflow-hidden">
+                            <div class="${trait.colorBg} h-3 rounded-full transition-all duration-700" style="width: ${Math.max(trait.percentage, 4)}%"></div>
+                        </div>
+
+                        <!-- Simple Explanation -->
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            ${interpretation}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Retake Test Handler
+        document.getElementById('retake-btn').addEventListener('click', () => {
+            answers = {};
+            currentPage = 0;
+            resultsScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            headerBadge.textContent = '25 Questions • ~3 Mins';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
