@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Department &amp; Elevator Ride — You Are Hired!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(#cbd5e1 1px, transparent 1px),
+        linear-gradient(to bottom, #f8fafc, #e2e8f0);
+      background-size: 24px 24px, 100% 100%;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Corporate Tower Glass & Steel Header */
+    .tower-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+      border-bottom: 3px solid #38bdf8;
+    }
+
+    /* LED Elevator Floor Display */
+    .led-screen {
+      background: radial-gradient(circle at center, #09131f 0%, #020617 100%);
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 0 2px #334155;
+    }
+    .led-glow {
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.75), 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+    .led-amber-glow {
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.8), 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+
+    /* Elevator Shaft & Cabin Animation */
+    .elevator-shaft {
+      background: repeating-linear-gradient(
+        to bottom,
+        #1e293b 0px,
+        #1e293b 34px,
+        #0f172a 34px,
+        #0f172a 36px
+      );
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.75);
+    }
+    .elevator-cabin {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Badge Printer Slot & Slide-Out Card Animation */
+    .printer-slot {
+      background: linear-gradient(to bottom, #020617, #1e293b);
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.9);
+    }
+    @keyframes printSlideOut {
+      0% {
+        transform: translateY(-75%) scale(0.95);
+        opacity: 0;
+      }
+      45% {
+        transform: translateY(-15%) scale(0.98);
+        opacity: 1;
+      }
+      75% {
+        transform: translateY(4%) scale(1.01);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+    .badge-print-anim {
+      animation: printSlideOut 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Pop animation for room prompts */
+    @keyframes cardPop {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .room-card-pop {
+      animation: cardPop 0.35s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Corporate Tower Header -->
+  <header class="tower-header text-slate-100 shadow-xl sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Corporate Branding -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-slate-950 flex items-center justify-center text-xl shadow-lg font-extrabold shrink-0">
+          <i class="fa-solid fa-building"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white">
+              You Are Hired! Corporate Tower
+            </h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <i class="fa-solid fa-id-card-clip"></i> Morning Clock-In &amp; Elevator Dispatch
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Adult Basic English Conversation &bull; Department &amp; Meeting Room Partner Shuffler</p>
+        </div>
+      </div>
+
+      <!-- Toolbar: Timer, Sound, Presentation Mode, Roster -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        
+        <!-- Built-in Discussion Timer -->
+        <div class="flex items-center bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-1.5 gap-2">
+          <i class="fa-regular fa-clock text-sky-400 text-sm"></i>
+          <span id="timerDisplay" class="font-mono-tech font-bold text-sm sm:text-base text-sky-100 w-14 text-center">03:00</span>
+          <div class="flex items-center gap-1">
+            <button onclick="setTimerMinutes(3)" class="px-2 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 transition cursor-pointer" title="Set 3 Minutes">3m</button>
+            <button onclick="setTimerMinutes(5)" class="px-2 py-1 text-xs font-bold rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 transition cursor-pointer" title="Set 5 Minutes">5m</button>
+            <button id="timerToggleBtn" onclick="toggleTimer()" class="ml-0.5 w-7 h-7 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 flex items-center justify-center text-xs font-bold transition cursor-pointer" title="Start / Pause Timer">
+              <i class="fa-solid fa-play"></i>
+            </button>
+            <button onclick="stopAndResetTimer()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-400 flex items-center justify-center text-xs transition cursor-pointer" title="Stop & Reset Timer">
+              <i class="fa-solid fa-stop"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer" title="Toggle Printer & Elevator Sounds">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- Classroom Projector / Focus Mode Toggle -->
+        <button id="viewModeBtn" onclick="toggleProjectorMode()" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Toggle Classroom Screen Mode (Hide/Show Printer Terminal)">
+          <i class="fa-solid fa-display text-sky-400"></i>
+          <span id="viewModeLabel" class="hidden md:inline">Screen View</span>
+        </button>
+
+        <!-- Manage Roster & Prompts -->
+        <button onclick="toggleSetupModal(true)" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/40 text-xs sm:text-sm font-bold transition cursor-pointer">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>Manage Roster &amp; Prompts (<span id="studentCountBadge">10</span>)</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
+
+    <!-- Top Control Banner -->
+    <section class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-md border border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 text-center md:text-left">
+        <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 items-center justify-center text-2xl shrink-0 border border-sky-200">
+          🪪
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full">
+              HIRED CORP &bull; LOBBY TERMINAL 01
+            </span>
+            <span id="dispatchStatusBadge" class="text-xs font-semibold text-slate-500">
+              Waiting for morning clock-in
+            </span>
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+            Print Employee ID Badges &amp; Ride the Elevator to Your Meeting Room!
+          </h2>
+        </div>
+      </div>
+
+      <!-- Primary Clock In & Reset Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full md:w-auto">
+        <button id="clockInBtn" onclick="startClockInDispatch()" class="flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-blue-900/20 transition cursor-pointer">
+          <span class="text-xl">🪪</span>
+          <span>Clock In (Print Badges)</span>
+        </button>
+
+        <button id="resetLobbyBtn" onclick="resetLobby()" class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-bold text-sm transition cursor-pointer">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Clear Terminal</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Stage: Left (Elevator & Badge Printer) | Right (Meeting Room Directory) -->
+    <div id="mainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL: Smart Badge Terminal & Office Elevator (4 cols on lg) -->
+      <aside id="terminalPanel" class="lg:col-span-4 flex flex-col gap-5">
+
+        <!-- Elevator Floor Indicator & Shaft Card -->
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-xl border border-slate-700/80">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30 flex items-center justify-center">
+                <i class="fa-solid fa-elevator"></i>
+              </span>
+              <div>
+                <h3 class="text-sm font-extrabold tracking-wide uppercase">Office Elevator</h3>
+                <p class="text-[11px] text-slate-400">Express Lift &bull; Floors 02–10</p>
+              </div>
+            </div>
+            <span id="elevatorDirectionPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono-tech text-xs font-bold text-slate-300">
+              IDLE
+            </span>
+          </div>
+
+          <!-- LED Floor Display + Visual Shaft -->
+          <div class="grid grid-cols-12 gap-3 items-stretch">
+            <!-- LED Panel -->
+            <div class="col-span-8 led-screen rounded-2xl p-3.5 flex flex-col justify-between border border-slate-700">
+              <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400 uppercase">
+                <span>Current Floor</span>
+                <span id="ledArrow" class="text-sky-400 font-bold">● STANDBY</span>
+              </div>
+              <div class="my-2 flex items-baseline gap-2">
+                <span id="ledFloorNumber" class="font-mono-tech text-4xl font-extrabold text-sky-400 led-glow">FL 01</span>
+                <span id="ledRoomCode" class="font-mono-tech text-sm font-bold text-amber-400 led-amber-glow">LOBBY</span>
+              </div>
+              <div id="ledFloorLabel" class="text-xs font-semibold text-slate-300 truncate">
+                Main Reception &amp; Clock-In
+              </div>
+            </div>
+
+            <!-- Visual Elevator Shaft -->
+            <div class="col-span-4 elevator-shaft rounded-2xl p-2 relative min-h-[120px] flex flex-col justify-end border border-slate-700 overflow-hidden">
+              <div class="text-[9px] font-mono-tech text-slate-500 text-center mb-auto">TOP</div>
+              <div id="elevatorCabin" class="elevator-cabin w-full h-11 rounded-xl bg-gradient-to-b from-sky-400 to-blue-600 border-2 border-white/80 flex flex-col items-center justify-center text-slate-950 font-extrabold text-[10px]">
+                <i class="fa-solid fa-people-arrows text-xs"></i>
+                <span id="cabinFloorText" class="font-mono-tech leading-none mt-0.5">01</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart ID Badge Printer Terminal -->
+        <div class="bg-white rounded-3xl p-5 shadow-lg border border-slate-200 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                <i class="fa-solid fa-print"></i>
+              </span>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">ID Badge Printer</h3>
+                <p class="text-[11px] text-slate-500">Live printed employee passes</p>
+              </div>
+            </div>
+            <span id="printedCounterBadge" class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+              0 / 10 Printed
+            </span>
+          </div>
+
+          <!-- Printer Output Slot -->
+          <div class="printer-slot h-3 rounded-full w-full relative"></div>
+
+          <!-- Printed Badges Stack -->
+          <div id="printedBadgesContainer" class="flex flex-col gap-2.5 max-h-[430px] overflow-y-auto pr-1 pt-1">
+            <!-- Waiting state -->
+            <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+              <div class="text-3xl mb-2">🪪</div>
+              <p class="text-sm font-bold text-slate-700">Badge Dispenser Ready</p>
+              <p class="text-xs text-slate-500 mt-1">
+                Click <strong class="text-blue-600">"Clock In (Print Badges)"</strong> to print ID badges with assigned floors &amp; meeting rooms.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- RIGHT PANEL: Meeting Room Directory & Paired Discussion Cards (8 cols on lg) -->
+      <section id="directoryPanel" class="lg:col-span-8 flex flex-col gap-4">
+        
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🏢</span>
+            <h3 class="font-extrabold text-slate-900 text-base sm:text-lg uppercase tracking-wide">
+              Meeting Room Directory &amp; Conversation Partners
+            </h3>
+          </div>
+          <span id="roomSummaryBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200/80 text-slate-700">
+            5 Meeting Rooms Standby
+          </span>
+        </div>
+
+        <!-- Meeting Rooms Grid -->
+        <div id="meetingRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification Box (Replaces alert()) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white border-l-4 border-sky-400 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+      <span id="toastIcon" class="text-xl">🔔</span>
+      <div>
+        <p id="toastTitle" class="font-bold text-sm text-sky-300">Notification</p>
+        <p id="toastMessage" class="text-xs text-slate-300 mt-0.5">Message here</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Modal: Manage Roster & Prompts -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="tower-header px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-id-badge text-sky-400 text-xl"></i>
+          <h3 class="font-extrabold text-lg">Manage Employee Roster &amp; Discussion Prompts</h3>
+        </div>
+        <button onclick="toggleSetupModal(false)" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Left: Student Roster -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="studentInput" class="font-bold text-slate-800 text-sm">
+              1. Class Roster (One student per line)
+            </label>
+            <button onclick="clearStudents()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Clear All</button>
+          </div>
+          <p class="text-xs text-slate-500">Enter adult student names. Saved automatically in your browser.</p>
+          <textarea id="studentInput" rows="11" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white p-3.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-sky-500 transition" placeholder="Ms. Ally&#10;Ms. Key&#10;Mr. Budi"></textarea>
+          <div class="flex items-center justify-between text-xs text-slate-500 mt-1">
+            <button onclick="loadSampleStudents()" class="text-sky-600 font-bold hover:underline cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Load 10 Sample Names
+            </button>
+            <span id="modalStudentCount" class="font-semibold">10 students</span>
+          </div>
+        </div>
+
+        <!-- Right: Office Discussion Prompts -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="promptsInput" class="font-bold text-slate-800 text-sm">
+              2. Basic Office Conversation Prompts
+            </label>
+            <button onclick="resetDefaultPrompts()" class="text-xs font-semibold text-sky-600 hover:underline cursor-pointer">Reset Default</button>
+          </div>
+          <p class="text-xs text-slate-500">Format: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">Question | Starter Phrase</code></p>
+          <textarea id="promptsInput" rows="11" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white p-3.5 text-xs leading-relaxed font-medium text-slate-800 focus:outline-none focus:border-sky-500 transition"></textarea>
+          <p class="text-xs text-slate-500 mt-1">
+            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Starter phrases give basic-level learners an easy first sentence!
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button onclick="toggleSetupModal(false)" class="px-4 py-2.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="saveSetupAndClose()" class="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow transition cursor-pointer">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save &amp; Apply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. CONSTANTS, STORAGE KEYS & SAMPLE DATA
+    // ==========================================
+    const STORAGE_KEY_STUDENTS = 'hired_tower_students_v1';
+    const STORAGE_KEY_PROMPTS = 'hired_tower_prompts_v1';
+
+    const DEFAULT_STUDENTS = [
+      "Ms. Ally", "Ms. Key", "Mr. Budi", "Ms. Sari", "Mr. Reza",
+      "Ms. Dina", "Mr. Andi", "Ms. Rina", "Mr. Dimas", "Ms. Maya"
+    ];
+
+    const DEFAULT_PROMPTS = [
+      { q: "Nice to meet you! What is your job in this company?", hint: "Starter: Nice to meet you! I am a Junior Accountant / Marketing Staff..." },
+      { q: "What time do you usually arrive at the office?", hint: "Starter: I usually arrive at the office at... o'clock." },
+      { q: "How do you travel from home to the office?", hint: "Starter: I come to the office by motorcycle / train / car..." },
+      { q: "What do you like most about your new job?", hint: "Starter: I really like the friendly team / the office..." },
+      { q: "What is your favorite food or drink during work?", hint: "Starter: During work, I love drinking... and eating..." },
+      { q: "What do you usually do after finishing work?", hint: "Starter: After work, I usually go home and..." },
+      { q: "Do you prefer working alone or in a team?", hint: "Starter: I prefer working in a team because..." },
+      { q: "What is one skill you are good at?", hint: "Starter: I am good at communicating / using Excel / organizing..." },
+      { q: "Where do you usually eat lunch near the office?", hint: "Starter: I usually eat lunch at the canteen / bring lunch from home." },
+      { q: "What are your plans for this weekend?", hint: "Starter: This weekend, I plan to rest / visit my family..." },
+      { q: "Who is your favorite coworker or manager so far?", hint: "Starter: My favorite coworker is... because they are helpful." },
+      { q: "What is on your office desk right now?", hint: "Starter: On my desk, there is a laptop, a notebook, and..." }
+    ];
+
+    const ENTRY_JOB_TITLES = [
+      "Junior Accountant", "Front Desk", "Marketing Staff", "Sales Associate",
+      "IT Support", "HR Assistant", "Admin Officer", "Customer Care",
+      "Project Coordinator", "Operations Staff", "Finance Clerk", "Design Assistant"
+    ];
+
+    // Distinct color themes per Meeting Room (A, B, C, D, E, F...)
+    const ROOM_THEMES = [
+      {
+        letter: "A", floor: "02", dept: "Marketing & Media",
+        badgeBg: "bg-sky-600", badgeText: "text-white",
+        softBg: "bg-sky-50", border: "border-sky-300",
+        pillBg: "bg-sky-100", pillText: "text-sky-800",
+        accent: "text-sky-700"
+      },
+      {
+        letter: "B", floor: "03", dept: "Human Resources",
+        badgeBg: "bg-emerald-600", badgeText: "text-white",
+        softBg: "bg-emerald-50", border: "border-emerald-300",
+        pillBg: "bg-emerald-100", pillText: "text-emerald-800",
+        accent: "text-emerald-700"
+      },
+      {
+        letter: "C", floor: "04", dept: "Finance & Accounting",
+        badgeBg: "bg-amber-500", badgeText: "text-slate-950",
+        softBg: "bg-amber-50", border: "border-amber-300",
+        pillBg: "bg-amber-100", pillText: "text-amber-900",
+        accent: "text-amber-800"
+      },
+      {
+        letter: "D", floor: "05", dept: "Tech & IT Operations",
+        badgeBg: "bg-indigo-600", badgeText: "text-white",
+        softBg: "bg-indigo-50", border: "border-indigo-300",
+        pillBg: "bg-indigo-100", pillText: "text-indigo-800",
+        accent: "text-indigo-700"
+      },
+      {
+        letter: "E", floor: "06", dept: "Sales & Client Relations",
+        badgeBg: "bg-rose-600", badgeText: "text-white",
+        softBg: "bg-rose-50", border: "border-rose-300",
+        pillBg: "bg-rose-100", pillText: "text-rose-800",
+        accent: "text-rose-700"
+      },
+      {
+        letter: "F", floor: "07", dept: "Product & Innovation",
+        badgeBg: "bg-teal-600", badgeText: "text-white",
+        softBg: "bg-teal-50", border: "border-teal-300",
+        pillBg: "bg-teal-100", pillText: "text-teal-800",
+        accent: "text-teal-700"
+      },
+      {
+        letter: "G", floor: "08", dept: "Executive Strategy",
+        badgeBg: "bg-violet-600", badgeText: "text-white",
+        softBg: "bg-violet-50", border: "border-violet-300",
+        pillBg: "bg-violet-100", pillText: "text-violet-800",
+        accent: "text-violet-700"
+      },
+      {
+        letter: "H", floor: "09", dept: "Global Operations",
+        badgeBg: "bg-orange-600", badgeText: "text-white",
+        softBg: "bg-orange-50", border: "border-orange-300",
+        pillBg: "bg-orange-100", pillText: "text-orange-800",
+        accent: "text-orange-700"
+      }
+    ];
+
+    let students = [];
+    let prompts = [];
+    let currentRooms = [];
+    let isDispatching = false;
+    let isScreenView = false;
+    let soundEnabled = true;
+
+    // Timer state
+    let timerSeconds = 180;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    // ==========================================
+    // 2. LOCAL STORAGE LOAD & SAVE
+    // ==========================================
+    function loadSavedData() {
+      try {
+        const savedStudents = localStorage.getItem(STORAGE_KEY_STUDENTS);
+        const savedPrompts = localStorage.getItem(STORAGE_KEY_PROMPTS);
+        students = savedStudents ? JSON.parse(savedStudents) : [...DEFAULT_STUDENTS];
+        prompts = savedPrompts ? JSON.parse(savedPrompts) : [...DEFAULT_PROMPTS];
+        if (!Array.isArray(students) || students.length === 0) students = [...DEFAULT_STUDENTS];
+        if (!Array.isArray(prompts) || prompts.length === 0) prompts = [...DEFAULT_PROMPTS];
+      } catch (e) {
+        students = [...DEFAULT_STUDENTS];
+        prompts = [...DEFAULT_PROMPTS];
+      }
+    }
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
+        localStorage.setItem(STORAGE_KEY_PROMPTS, JSON.stringify(prompts));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // ==========================================
+    // 3. WEB AUDIO API (PRINTER BUZZ & ELEVATOR DING)
+    // ==========================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSoundEffect(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'print') {
+          // Short thermal card printer servo zip
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(360, now + 0.08);
+          osc.frequency.linearRampToValueAtTime(290, now + 0.16);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } else if (type === 'elevatorDing') {
+          // Classic two-tone elevator arrival chime (G5 -> E5)
+          const freqs = [783.99, 659.25];
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.18);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.18 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 0.75);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.18);
+            osc.stop(now + idx * 0.18 + 0.8);
+          });
+        } else if (type === 'timerEnd') {
+          // Triple bell chime
+          [880, 880, 1046.5].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.24);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.24);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.24 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.24 + 0.6);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.24);
+            osc.stop(now + idx * 0.24 + 0.65);
+          });
+        } else if (type === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(820, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      } catch (e) {
+        // Ignore audio restrictions
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.innerHTML = soundEnabled
+        ? '<i class="fa-solid fa-volume-high"></i>'
+        : '<i class="fa-solid fa-volume-xmark text-slate-500"></i>';
+      showToast(
+        soundEnabled ? "Audio Enabled" : "Audio Muted",
+        soundEnabled ? "Badge printer & elevator chimes active." : "Sound effects muted.",
+        soundEnabled ? "🔊" : "🔇"
+      );
+    }
+
+    // ==========================================
+    // 4. HELPER FUNCTIONS
+    // ==========================================
+    function getRoomTheme(index) {
+      if (index < ROOM_THEMES.length) return ROOM_THEMES[index];
+      const base = ROOM_THEMES[index % ROOM_THEMES.length];
+      const letter = String.fromCharCode(65 + (index % 26));
+      const floorNum = String(index + 2).padStart(2, '0');
+      return { ...base, letter, floor: floorNum };
+    }
+
+    function getInitials(name) {
+      const cleaned = name.replace(/^(mr\.|ms\.|mrs\.|miss|dr\.)\s*/i, '').trim();
+      const parts = (cleaned || name).split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function generateEmpId(index) {
+      const num = 101 + index * 7 + Math.floor(Math.random() * 5);
+      return `EMP-${String(num).padStart(4, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // ==========================================
+    // 5. ROOM GROUPING & RENDERING
+    // ==========================================
+    function buildShuffledRooms(studentList) {
+      // Shuffle students
+      const shuffledNames = [...studentList];
+      for (let i = shuffledNames.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffledNames[i], shuffledNames[j]] = [shuffledNames[j], shuffledNames[i]];
+      }
+
+      // Shuffle job titles & prompts
+      const shuffledJobs = [...ENTRY_JOB_TITLES].sort(() => Math.random() - 0.5);
+      const shuffledPrompts = [...prompts].sort(() => Math.random() - 0.5);
+
+      const employees = shuffledNames.map((name, idx) => ({
+        name,
+        initials: getInitials(name),
+        jobTitle: shuffledJobs[idx % shuffledJobs.length],
+        empId: generateEmpId(idx)
+      }));
+
+      const rooms = [];
+      let i = 0;
+      let roomIdx = 0;
+
+      while (i < employees.length) {
+        const remaining = employees.length - i;
+        const theme = getRoomTheme(roomIdx);
+        const promptObj = shuffledPrompts[roomIdx % shuffledPrompts.length];
+
+        let groupMembers;
+        if (remaining === 3) {
+          // Odd count: last room accommodates 3 students
+          groupMembers = [employees[i], employees[i + 1], employees[i + 2]];
+          i += 3;
+        } else if (remaining === 1 && rooms.length > 0) {
+          rooms[rooms.length - 1].members.push(employees[i]);
+          i += 1;
+          continue;
+        } else {
+          groupMembers = employees.slice(i, i + 2);
+          i += groupMembers.length;
+        }
+
+        // Attach room metadata to each member for badge printing
+        groupMembers.forEach(m => {
+          m.roomLetter = theme.letter;
+          m.floor = theme.floor;
+          m.dept = theme.dept;
+          m.theme = theme;
+        });
+
+        rooms.push({
+          roomIndex: roomIdx,
+          theme,
+          members: groupMembers,
+          prompt: promptObj
+        });
+        roomIdx++;
+      }
+
+      return rooms;
+    }
+
+    function renderStandbyDirectory() {
+      const grid = document.getElementById('meetingRoomsGrid');
+      const totalRooms = Math.max(1, Math.floor(students.length / 2));
+      document.getElementById('studentCountBadge').textContent = students.length;
+      document.getElementById('printedCounterBadge').textContent = `0 / ${students.length} Printed`;
+      document.getElementById('roomSummaryBadge').textContent = `${totalRooms} Meeting Room${totalRooms > 1 ? 's' : ''} Standby`;
+
+      let html = '';
+      for (let r = 0; r < totalRooms; r++) {
+        const theme = getRoomTheme(r);
+        html += `
+          <div class="bg-white/90 rounded-3xl p-5 shadow-sm border-2 border-slate-200/80 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl ${theme.badgeBg} ${theme.badgeText} font-extrabold text-sm flex items-center justify-center shadow-sm">
+                  ${theme.letter}
+                </span>
+                <div>
+                  <h4 class="font-extrabold text-slate-800 text-base leading-tight">Meeting Room ${theme.letter}</h4>
+                  <span class="font-mono-tech text-[11px] font-bold text-slate-400">FLOOR ${theme.floor} &bull; ${theme.dept}</span>
+                </div>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-400">Empty</span>
+            </div>
+
+            <!-- Balanced 2-Column Partner Slots -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/90 p-3 rounded-2xl border border-slate-200/70">
+              <div class="min-h-[64px] rounded-xl border-2 border-dashed border-slate-300/80 flex items-center justify-center text-xs font-semibold text-slate-400">
+                <i class="fa-regular fa-id-badge mr-1.5"></i> Partner 1 Slot
+              </div>
+              <div class="min-h-[64px] rounded-xl border-2 border-dashed border-slate-300/80 flex items-center justify-center text-xs font-semibold text-slate-400">
+                <i class="fa-regular fa-id-badge mr-1.5"></i> Partner 2 Slot
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-100/80 border border-slate-200 px-4 py-3 text-center text-xs text-slate-500">
+              Press <strong class="text-blue-600">"Clock In (Print Badges)"</strong> to assign partners &amp; discussion prompt
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function createPrintedBadgeCardHTML(emp) {
+      const t = emp.theme;
+      return `
+        <div class="badge-print-anim bg-white rounded-2xl border-2 ${t.border} shadow-md overflow-hidden">
+          <!-- Lanyard & Top Strip -->
+          <div class="${t.badgeBg} ${t.badgeText} px-3.5 py-1.5 flex items-center justify-between text-[10px] font-extrabold tracking-wider uppercase">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-building"></i> HIRED CORP
+            </span>
+            <span class="px-1.5 py-0.5 rounded bg-black/20 font-mono-tech">NEW HIRE</span>
+          </div>
+
+          <!-- Badge Body -->
+          <div class="p-3 flex items-center gap-3">
+            <!-- Initials Photo Avatar -->
+            <div class="w-11 h-11 rounded-xl ${t.softBg} border ${t.border} ${t.accent} flex items-center justify-center font-extrabold text-sm shrink-0 shadow-inner">
+              ${escapeHtml(emp.initials)}
+            </div>
+
+            <!-- Employee Name & Role -->
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold text-slate-900 text-sm truncate" title="${escapeHtml(emp.name)}">
+                ${escapeHtml(emp.name)}
+              </div>
+              <div class="text-xs font-semibold text-slate-600 truncate">
+                ${escapeHtml(emp.jobTitle)}
+              </div>
+              <div class="font-mono-tech text-[10px] text-slate-400 mt-0.5">
+                ID: ${escapeHtml(emp.empId)}
+              </div>
+            </div>
+
+            <!-- Prominent Floor & Meeting Room Assignment -->
+            <div class="text-right shrink-0">
+              <div class="inline-block px-2.5 py-1 rounded-xl ${t.pillBg} ${t.pillText} border ${t.border} font-mono-tech text-[11px] font-extrabold leading-tight">
+                FL ${t.floor}<br/>ROOM ${t.letter}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function createStudentPartnerCardHTML(emp, theme) {
+      return `
+        <div class="bg-white rounded-2xl p-3 border ${theme.border} shadow-sm flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl ${theme.badgeBg} ${theme.badgeText} flex items-center justify-center font-extrabold text-xs shrink-0 shadow">
+            ${escapeHtml(emp.initials)}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="font-extrabold text-slate-900 text-sm truncate" title="${escapeHtml(emp.name)}">
+              ${escapeHtml(emp.name)}
+            </div>
+            <div class="text-[11px] font-semibold text-slate-500 truncate">
+              ${escapeHtml(emp.jobTitle)}
+            </div>
+            <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${theme.pillBg} ${theme.pillText} font-mono-tech text-[10px] font-bold">
+              <i class="fa-solid fa-id-card"></i> ${escapeHtml(emp.empId)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPopulatedMeetingRooms(rooms) {
+      const grid = document.getElementById('meetingRoomsGrid');
+      document.getElementById('roomSummaryBadge').textContent = `${rooms.length} Active Meeting Room${rooms.length > 1 ? 's' : ''}`;
+
+      grid.innerHTML = rooms.map((room, idx) => {
+        const t = room.theme;
+        const isTrio = room.members.length === 3;
+        return `
+          <div id="room-card-${idx}" class="room-card-pop bg-white rounded-3xl p-5 shadow-lg border-2 ${t.border} flex flex-col justify-between gap-4">
+            
+            <!-- Room Header -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl ${t.badgeBg} ${t.badgeText} font-extrabold text-base flex items-center justify-center shadow shrink-0">
+                  ${t.letter}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h4 class="font-extrabold text-slate-900 text-base truncate">Meeting Room ${t.letter}</h4>
+                    <span class="font-mono-tech text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${t.pillBg} ${t.pillText} shrink-0">
+                      FL ${t.floor}
+                    </span>
+                  </div>
+                  <p class="text-xs font-semibold text-slate-500 truncate">
+                    ${escapeHtml(t.dept)} &bull; ${isTrio ? 'Trio Discussion (3)' : 'Pair Discussion (2)'}
+                  </p>
+                </div>
+              </div>
+
+              <button onclick="shuffleSingleRoomPrompt(${idx})" class="shrink-0 text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 cursor-pointer" title="Get a new discussion prompt for this room">
+                <i class="fa-solid fa-shuffle text-sky-600"></i>
+                <span>New Prompt</span>
+              </button>
+            </div>
+
+            <!-- Balanced 2-Column Grid for Paired Students (Never Overflows) -->
+            <div class="${t.softBg} rounded-2xl p-3 border ${t.border} grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${room.members.map((member, mIdx) => `
+                <div class="${isTrio && mIdx === 2 ? 'sm:col-span-2 sm:w-2/3 sm:mx-auto w-full' : 'w-full'} min-w-0">
+                  ${createStudentPartnerCardHTML(member, t)}
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Room Icebreaker / Office Discussion Prompt -->
+            <div id="room-prompt-box-${idx}" class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5">
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-lg ${t.badgeBg} ${t.badgeText} flex items-center justify-center shrink-0 mt-0.5 text-xs shadow-sm">
+                  <i class="fa-solid fa-comments"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider ${t.accent} mb-0.5">
+                    Room ${t.letter} Discussion Prompt
+                  </div>
+                  <p class="font-extrabold text-slate-900 text-sm leading-snug">
+                    "${escapeHtml(room.prompt.q)}"
+                  </p>
+                  <div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-600">
+                    💡 ${escapeHtml(room.prompt.hint)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 6. CLOCK-IN BADGE PRINTING & ELEVATOR RIDE
+    // ==========================================
+    function setElevatorDisplay(floorStr, roomLetter, labelText, direction = 'UP', liftPercent = 0) {
+      document.getElementById('ledFloorNumber').textContent = `FL ${floorStr}`;
+      document.getElementById('ledRoomCode').textContent = roomLetter ? `ROOM ${roomLetter}` : 'LOBBY';
+      document.getElementById('ledFloorLabel').textContent = labelText;
+      document.getElementById('cabinFloorText').textContent = floorStr;
+
+      const arrowEl = document.getElementById('ledArrow');
+      const dirPill = document.getElementById('elevatorDirectionPill');
+      if (direction === 'UP') {
+        arrowEl.innerHTML = '▲ GOING UP';
+        arrowEl.className = 'text-emerald-400 font-bold animate-pulse';
+        dirPill.textContent = 'MOVING ▲';
+        dirPill.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 font-mono-tech text-xs font-bold text-emerald-300';
+      } else if (direction === 'ARRIVED') {
+        arrowEl.innerHTML = '● DOORS OPEN';
+        arrowEl.className = 'text-sky-400 font-bold';
+        dirPill.textContent = 'ARRIVED';
+        dirPill.className = 'px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 font-mono-tech text-xs font-bold text-sky-300';
+      } else {
+        arrowEl.innerHTML = '● STANDBY';
+        arrowEl.className = 'text-slate-400 font-bold';
+        dirPill.textContent = 'IDLE';
+        dirPill.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono-tech text-xs font-bold text-slate-300';
+      }
+
+      // Move elevator cabin up inside shaft (max ~68px upward)
+      const cabin = document.getElementById('elevatorCabin');
+      const translateY = -Math.round((liftPercent / 100) * 64);
+      cabin.style.transform = `translateY(${translateY}px)`;
+    }
+
+    function startClockInDispatch() {
+      if (isDispatching) return;
+      if (students.length < 2) {
+        showToast("More Employees Needed", "Please add at least 2 names in Manage Roster & Prompts.", "⚠️");
+        toggleSetupModal(true);
+        return;
+      }
+
+      isDispatching = true;
+      const clockInBtn = document.getElementById('clockInBtn');
+      clockInBtn.disabled = true;
+      clockInBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+      // Generate rooms & flatten employee print queue in natural order
+      currentRooms = buildShuffledRooms(students);
+      const printQueue = [];
+      currentRooms.forEach(r => {
+        r.members.forEach(m => printQueue.push(m));
+      });
+      // Shuffle print order slightly so badge printing feels live & exciting
+      printQueue.sort(() => Math.random() - 0.5);
+
+      const badgeContainer = document.getElementById('printedBadgesContainer');
+      badgeContainer.innerHTML = '';
+      document.getElementById('printedCounterBadge').textContent = `0 / ${printQueue.length} Printed`;
+      document.getElementById('dispatchStatusBadge').textContent = "🖨️ Printing Employee ID Badges...";
+      document.getElementById('dispatchStatusBadge').className = "text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full";
+
+      // Print badges one by one with realistic slide-out animation & elevator floor updates
+      const stepDelay = Math.min(240, Math.max(110, Math.floor(1800 / printQueue.length)));
+
+      printQueue.forEach((emp, index) => {
+        setTimeout(() => {
+          playSoundEffect('print');
+
+          // Prepend newest badge at top of printer output
+          const wrapper = document.createElement('div');
+          wrapper.innerHTML = createPrintedBadgeCardHTML(emp);
+          badgeContainer.prepend(wrapper.firstElementChild);
+
+          document.getElementById('printedCounterBadge').textContent = `${index + 1} / ${printQueue.length} Printed`;
+
+          // Update elevator LED display to match printed badge's floor
+          const liftPct = Math.min(100, Math.round(((parseInt(emp.floor, 10) - 1) / Math.max(1, currentRooms.length)) * 100));
+          setElevatorDisplay(emp.floor, emp.roomLetter, `${emp.name} → ${emp.dept}`, 'UP', liftPct);
+
+          // When last badge finishes printing, open meeting rooms directory & ring elevator bell
+          if (index === printQueue.length - 1) {
+            setTimeout(() => {
+              playSoundEffect('elevatorDing');
+              const topRoom = currentRooms[currentRooms.length - 1];
+              setElevatorDisplay(
+                topRoom.theme.floor,
+                topRoom.theme.letter,
+                `All ${printQueue.length} New Hires Dispatched!`,
+                'ARRIVED',
+                85
+              );
+              renderPopulatedMeetingRooms(currentRooms);
+
+              document.getElementById('dispatchStatusBadge').textContent = "✅ All Partners Seated in Meeting Rooms!";
+              document.getElementById('dispatchStatusBadge').className = "text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full";
+
+              isDispatching = false;
+              clockInBtn.disabled = false;
+              clockInBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }, 350);
+          }
+        }, index * stepDelay);
+      });
+    }
+
+    function resetLobby() {
+      if (isDispatching) return;
+      currentRooms = [];
+      stopAndResetTimer();
+      setElevatorDisplay('01', null, 'Main Reception & Clock-In', 'IDLE', 0);
+
+      document.getElementById('printedBadgesContainer').innerHTML = `
+        <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+          <div class="text-3xl mb-2">🪪</div>
+          <p class="text-sm font-bold text-slate-700">Badge Dispenser Ready</p>
+          <p class="text-xs text-slate-500 mt-1">
+            Click <strong class="text-blue-600">"Clock In (Print Badges)"</strong> to print ID badges with assigned floors &amp; meeting rooms.
+          </p>
+        </div>
+      `;
+      document.getElementById('dispatchStatusBadge').textContent = "Waiting for morning clock-in";
+      document.getElementById('dispatchStatusBadge').className = "text-xs font-semibold text-slate-500";
+      renderStandbyDirectory();
+      playSoundEffect('click');
+      showToast("Terminal Cleared", "Elevator returned to Floor 01 Lobby.", "🏢");
+    }
+
+    function shuffleSingleRoomPrompt(roomIdx) {
+      const room = currentRooms[roomIdx];
+      if (!room) return;
+      const currentQ = room.prompt.q;
+      const pool = prompts.filter(p => p.q !== currentQ);
+      const nextPrompt = pool.length > 0
+        ? pool[Math.floor(Math.random() * pool.length)]
+        : prompts[0];
+
+      room.prompt = nextPrompt;
+      playSoundEffect('click');
+
+      const promptBox = document.getElementById(`room-prompt-box-${roomIdx}`);
+      if (promptBox) {
+        const t = room.theme;
+        promptBox.classList.remove('room-card-pop');
+        void promptBox.offsetWidth;
+        promptBox.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg ${t.badgeBg} ${t.badgeText} flex items-center justify-center shrink-0 mt-0.5 text-xs shadow-sm">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider ${t.accent} mb-0.5">
+                Room ${t.letter} Discussion Prompt
+              </div>
+              <p class="font-extrabold text-slate-900 text-sm leading-snug">
+                "${escapeHtml(nextPrompt.q)}"
+              </p>
+              <div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-600">
+                💡 ${escapeHtml(nextPrompt.hint)}
+              </div>
+            </div>
+          </div>
+        `;
+        promptBox.classList.add('room-card-pop');
+      }
+    }
+
+    // ==========================================
+    // 7. CLASSROOM SCREEN / PROJECTOR VIEW MODE
+    // ==========================================
+    function toggleProjectorMode() {
+      isScreenView = !isScreenView;
+      const terminalPanel = document.getElementById('terminalPanel');
+      const directoryPanel = document.getElementById('directoryPanel');
+      const btn = document.getElementById('viewModeBtn');
+      const label = document.getElementById('viewModeLabel');
+
+      if (isScreenView) {
+        terminalPanel.classList.add('hidden');
+        directoryPanel.classList.remove('lg:col-span-8');
+        directoryPanel.classList.add('lg:col-span-12');
+        btn.classList.add('bg-sky-500/25', 'border-sky-400', 'text-sky-300');
+        label.textContent = 'Show Terminal';
+        showToast("Classroom Screen Mode", "Expanded Meeting Rooms full-width for easy class projection.", "🖥️");
+      } else {
+        terminalPanel.classList.remove('hidden');
+        directoryPanel.classList.remove('lg:col-span-12');
+        directoryPanel.classList.add('lg:col-span-8');
+        btn.classList.remove('bg-sky-500/25', 'border-sky-400', 'text-sky-300');
+        label.textContent = 'Screen View';
+      }
+    }
+
+    // ==========================================
+    // 8. DISCUSSION TIMER
+    // ==========================================
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timerDisplay');
+      el.textContent = formatTimer(timerSeconds);
+      if (timerSeconds <= 15 && timerSeconds > 0) {
+        el.classList.add('text-rose-400');
+      } else {
+        el.classList.remove('text-rose-400');
+      }
+    }
+
+    function setTimerMinutes(mins) {
+      stopTimerOnly();
+      timerSeconds = mins * 60;
+      updateTimerDisplay();
+      showToast("Discussion Timer Set", `Timer ready for ${mins} minutes.`, "⏱️");
+    }
+
+    function toggleTimer() {
+      if (isTimerRunning) {
+        stopTimerOnly();
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 180;
+        isTimerRunning = true;
+        document.getElementById('timerToggleBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerDisplay();
+          if (timerSeconds <= 0) {
+            stopTimerOnly();
+            playSoundEffect('timerEnd');
+            showToast("Meeting Time Up!", "Ding-dong! Time to wrap up your discussion!", "🔔");
+          }
+        }, 1000);
+      }
+    }
+
+    function stopTimerOnly() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerToggleBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+    }
+
+    function stopAndResetTimer() {
+      stopTimerOnly();
+      timerSeconds = 180;
+      updateTimerDisplay();
+    }
+
+    // ==========================================
+    // 9. SETUP MODAL (ROSTER & PROMPTS)
+    // ==========================================
+    function toggleSetupModal(open) {
+      const modal = document.getElementById('setupModal');
+      if (open) {
+        document.getElementById('studentInput').value = students.join('\n');
+        document.getElementById('promptsInput').value = prompts
+          .map(p => `${p.q} | ${p.hint.replace(/^Starter:\s*/i, '')}`)
+          .join('\n');
+        refreshModalCount();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function refreshModalCount() {
+      const count = document.getElementById('studentInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean).length;
+      document.getElementById('modalStudentCount').textContent = `${count} student${count === 1 ? '' : 's'}`;
+    }
+
+    document.getElementById('studentInput').addEventListener('input', refreshModalCount);
+
+    function clearStudents() {
+      document.getElementById('studentInput').value = '';
+      refreshModalCount();
+    }
+
+    function loadSampleStudents() {
+      document.getElementById('studentInput').value = DEFAULT_STUDENTS.join('\n');
+      refreshModalCount();
+    }
+
+    function resetDefaultPrompts() {
+      document.getElementById('promptsInput').value = DEFAULT_PROMPTS
+        .map(p => `${p.q} | ${p.hint.replace(/^Starter:\s*/i, '')}`)
+        .join('\n');
+    }
+
+    function saveSetupAndClose() {
+      const rawNames = document.getElementById('studentInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      // Keep names unique gently if duplicates exist
+      const deduped = [];
+      const seen = new Set();
+      rawNames.forEach(name => {
+        let uniqueName = name;
+        let suffix = 2;
+        while (seen.has(uniqueName.toLowerCase())) {
+          uniqueName = `${name} (${suffix++})`;
+        }
+        seen.add(uniqueName.toLowerCase());
+        deduped.push(uniqueName);
+      });
+
+      const parsedPrompts = document.getElementById('promptsInput').value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const parts = line.split('|');
+          const q = parts[0].trim();
+          const h = parts[1] ? parts[1].trim() : "Practice speaking in complete sentences with your partner!";
+          return {
+            q,
+            hint: h.toLowerCase().startsWith('starter:') ? h : `Starter: ${h}`
+          };
+        });
+
+      students = deduped;
+      prompts = parsedPrompts.length > 0 ? parsedPrompts : [...DEFAULT_PROMPTS];
+      persistData();
+
+      resetLobby();
+      toggleSetupModal(false);
+      showToast("Roster & Prompts Saved", `${students.length} employees and ${prompts.length} prompts saved.`, "✅");
+    }
+
+    // ==========================================
+    // 10. TOAST & INITIALIZATION
+    // ==========================================
+    let toastTimer = null;
+    function showToast(title, message, icon = "🪪") {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    window.onload = function () {
+      loadSavedData();
+      renderStandbyDirectory();
+      updateTimerDisplay();
+    };
+  </script>
+</body>
+</html>
