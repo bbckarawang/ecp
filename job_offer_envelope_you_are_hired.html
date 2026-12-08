@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Offer Envelope — You Are Hired!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --desk-bg: #F7F3EB;
+      --paper-ivory: #FFFDF9;
+      --ink-navy: #182232;
+      --gold-foil: #C88A1E;
+      --gold-soft: #FBF3E2;
+      --emerald-stamp: #157A55;
+      --crimson-seal: #9F2028;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--desk-bg);
+      background-image:
+        radial-gradient(rgba(200, 138, 30, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(24, 34, 50, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--ink-navy);
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Executive Header */
+    .exec-header {
+      background: linear-gradient(135deg, #182232 0%, #223046 60%, #182232 100%);
+      border-bottom: 3px solid var(--gold-foil);
+    }
+
+    /* 3D Envelope Architecture */
+    .envelope-stage {
+      perspective: 1100px;
+    }
+
+    .envelope-card {
+      position: relative;
+      height: 228px;
+      border-radius: 18px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .envelope-card:not(.is-opened):hover {
+      transform: translateY(-5px) scale(1.012);
+      box-shadow: 0 18px 34px -10px rgba(24, 34, 50, 0.22), 0 0 0 2px rgba(200, 138, 30, 0.45);
+    }
+
+    .envelope-card:not(.is-opened):active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    /* Envelope Back Body */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #F5EFE2 0%, #EAE0CD 100%);
+      border-radius: 18px;
+      border: 1.5px solid #D5C6AA;
+      box-shadow: 0 10px 22px -8px rgba(24, 34, 50, 0.16);
+      z-index: 1;
+    }
+
+    /* Rising Offer Letter Sheet inside Envelope */
+    .offer-letter-sheet {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 14px;
+      bottom: 14px;
+      background: var(--paper-ivory);
+      border-radius: 14px;
+      border: 1.5px solid #E2D5BE;
+      box-shadow: 0 6px 18px rgba(24, 34, 50, 0.12);
+      z-index: 2;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateY(10px) scale(0.96);
+      opacity: 0;
+      transition:
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+        opacity 0.35s ease 0.22s,
+        box-shadow 0.4s ease 0.22s;
+    }
+
+    .envelope-card.is-opened .offer-letter-sheet {
+      transform: translateY(-16px) scale(1.01);
+      opacity: 1;
+      z-index: 5;
+      box-shadow: 0 16px 32px -8px rgba(24, 34, 50, 0.22), 0 0 0 2px var(--gold-foil);
+    }
+
+    .envelope-card.is-opened:hover .offer-letter-sheet {
+      transform: translateY(-20px) scale(1.02);
+    }
+
+    /* Front Envelope Pocket (Bottom & Side Folds) */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+      transition: opacity 0.35s ease 0.25s;
+    }
+
+    .envelope-card.is-opened .envelope-pocket {
+      opacity: 0.28;
+    }
+
+    .pocket-left-fold {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, #FCF9F2 48%, #EFE6D5 52%);
+      clip-path: polygon(0 0, 54% 52%, 0 100%);
+    }
+
+    .pocket-right-fold {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(245deg, #FAF6EE 48%, #ECE2CF 52%);
+      clip-path: polygon(100% 0, 46% 52%, 100% 100%);
+    }
+
+    .pocket-bottom-fold {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #FFFDF9 0%, #F6EFE0 85%, #E5D8C0 100%);
+      clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+      filter: drop-shadow(0 -3px 5px rgba(24, 34, 50, 0.08));
+    }
+
+    /* Top Triangular Flap with 3D RotateX */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F3EAD8 85%, #E4D5B9 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.25s, opacity 0.3s ease 0.3s;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(24, 34, 50, 0.14));
+    }
+
+    .envelope-card.is-opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+      opacity: 0.35;
+    }
+
+    /* Wax & Gold Foil Seal */
+    .wax-seal {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 30%, #C62E37, #8B1820 75%, #650F15 100%);
+      border: 2.5px solid #E5B454;
+      box-shadow:
+        0 6px 14px rgba(139, 24, 32, 0.38),
+        inset 0 2px 4px rgba(255, 255, 255, 0.35),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FDE68A;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .envelope-card:not(.is-opened):hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.08) rotate(-4deg);
+    }
+
+    .envelope-card.is-opened .wax-seal {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+    }
+
+    /* Candidate Label Pill on Closed Envelope Front */
+    .envelope-front-label {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 5;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .envelope-card.is-opened .envelope-front-label {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* Ink Stamp Effect */
+    .hired-ink-stamp {
+      color: var(--emerald-stamp);
+      border: 2px solid var(--emerald-stamp);
+      transform: rotate(-6deg);
+      letter-spacing: 0.08em;
+      box-shadow: inset 0 0 0 1px rgba(21, 122, 85, 0.2);
+    }
+
+    /* Team Matched Celebration Glow */
+    @keyframes teamMatchCelebrate {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(21, 122, 85, 0.55); }
+      55% { transform: scale(1.02); box-shadow: 0 0 0 12px rgba(21, 122, 85, 0); }
+      100% { transform: scale(1); box-shadow: 0 12px 26px -8px rgba(21, 122, 85, 0.22); }
+    }
+
+    .team-matched-card {
+      animation: teamMatchCelebrate 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Confetti Particles */
+    .confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #EDE6D6; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #C2B295; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9E8B6A; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Executive Header -->
+  <header class="exec-header text-slate-100 shadow-xl sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 text-slate-950 flex items-center justify-center text-xl shadow-lg shrink-0 border border-amber-200/60">
+          <i class="fa-solid fa-envelope-open-text"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-serif-editorial text-lg sm:text-xl font-extrabold tracking-tight text-white">
+              JOB OFFER ENVELOPE
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-400/45">
+              <i class="fa-solid fa-award"></i> YOU ARE HIRED! &bull; PARTNER MATCHER
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Secret Job Assignment &amp; Basic English Roleplay Conversation</p>
+        </div>
+      </div>
+
+      <!-- Toolbar Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        
+        <!-- Name vs Secret Number Mode Toggle -->
+        <button id="labelModeBtn" onclick="toggleLabelMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-amber-200 border border-amber-400/30 text-xs font-bold transition cursor-pointer" title="Switch between Student Names and Secret Candidate Numbers">
+          <i id="labelModeIcon" class="fa-solid fa-user-tag text-amber-400"></i>
+          <span id="labelModeText">Show Names</span>
+        </button>
+
+        <!-- Speaking Timer -->
+        <div class="flex items-center bg-slate-900/95 border border-slate-700 rounded-xl px-2.5 py-1.5 gap-1.5">
+          <i class="fa-regular fa-clock text-amber-400 text-xs"></i>
+          <span id="timerDisplay" class="font-mono-code font-bold text-sm text-amber-100 w-13 text-center">03:00</span>
+          <button onclick="setTimerMinutes(3)" class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer" title="3 Minutes">3m</button>
+          <button onclick="setTimerMinutes(5)" class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer" title="5 Minutes">5m</button>
+          <button id="timerToggleBtn" onclick="toggleTimer()" class="w-6 h-6 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center text-[11px] font-bold transition cursor-pointer" title="Start / Pause Timer">
+            <i class="fa-solid fa-play"></i>
+          </button>
+          <button onclick="resetTimer()" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-rose-500/25 hover:text-rose-300 text-slate-400 flex items-center justify-center text-[11px] transition cursor-pointer" title="Reset Timer">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs transition cursor-pointer" title="Toggle Sound Effects">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- Roster & Job Roles Setup Modal -->
+        <button onclick="toggleSetupModal(true)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/45 text-xs font-extrabold transition cursor-pointer">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Roster &amp; Job Roles (<span id="studentCountBadge">10</span>)</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+
+    <!-- Action Bar & Progress Strip -->
+    <section class="bg-[#FFFDF9] rounded-3xl p-4 sm:p-5 shadow-md border border-[#E2D5BE] flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 text-center md:text-left">
+        <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 items-center justify-center text-2xl shrink-0 border border-amber-300/70">
+          ✉️
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300/60">
+              EXECUTIVE HR DESK
+            </span>
+            <span id="openedCounterBadge" class="font-mono-code text-xs font-bold text-slate-600">
+              0 / 10 Envelopes Opened
+            </span>
+          </div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">
+            Click an envelope to unseal your official Job Offer — matching roles become conversation partners!
+          </h2>
+        </div>
+      </div>
+
+      <!-- Shuffle & Open All Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 w-full md:w-auto shrink-0">
+        <button id="shuffleSealBtn" onclick="shuffleAndSealEnvelopes(true)" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#182232] to-[#283852] hover:from-[#223046] hover:to-[#334766] active:scale-95 text-amber-300 border border-amber-400/40 font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-shuffle text-amber-400"></i>
+          <span>Shuffle &amp; Seal Envelopes</span>
+        </button>
+
+        <button id="openAllBtn" onclick="openAllEnvelopesWave()" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition cursor-pointer">
+          <i class="fa-solid fa-envelope-open"></i>
+          <span>Open All Envelopes</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Split-Screen 65% / 35% Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL (65% -> 8 cols on 12-col grid): Confidential Offer Envelopes -->
+      <section class="lg:col-span-8 flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base uppercase tracking-wider">
+              Confidential Offer Envelopes
+            </h3>
+          </div>
+          <span class="text-xs font-semibold text-slate-500">
+            <i class="fa-solid fa-hand-pointer text-amber-600 mr-1"></i> Tap any envelope to unseal &amp; reveal job offer
+          </span>
+        </div>
+
+        <!-- Envelopes Grid -->
+        <div id="envelopesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 pt-2">
+          <!-- Envelopes injected dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL (35% -> 4 cols on 12-col grid): Hired Team — Matched Partners -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base uppercase tracking-wider">
+              Hired Team &mdash; Matched Partners
+            </h3>
+          </div>
+          <span id="matchedTeamsBadge" class="font-mono-code text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            0 / 5 Teams Ready
+          </span>
+        </div>
+
+        <!-- Live Team Cards Stack -->
+        <div id="hiredTeamPanel" class="flex flex-col gap-4 max-h-[calc(100vh-195px)] overflow-y-auto pr-1 pb-2">
+          <!-- Populated dynamically as envelopes open -->
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Offer Letter Zoom / Inspect Modal (Clicking an already opened envelope) -->
+  <div id="letterInspectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4" onclick="closeInspectModal(event)">
+    <div class="bg-[#FFFDF9] w-full max-w-md rounded-3xl shadow-2xl border-2 border-[#C88A1E] overflow-hidden p-6 relative" onclick="event.stopPropagation()">
+      <button onclick="closeInspectModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center justify-between border-b border-[#E5D8C0] pb-3 mb-4">
+        <div>
+          <p class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-amber-700">OFFICIAL EMPLOYMENT OFFER</p>
+          <h4 class="font-serif-editorial text-xl font-extrabold text-slate-900">Congratulations!</h4>
+        </div>
+        <span class="hired-ink-stamp px-2.5 py-1 rounded-lg font-mono-code text-xs font-extrabold">HIRED!</span>
+      </div>
+
+      <div id="inspectModalBody" class="flex flex-col gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Roster & Job Roles Customization Modal -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-[#FFFDF9] w-full max-w-4xl rounded-3xl shadow-2xl border border-[#D5C6AA] overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="exec-header px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-briefcase text-amber-400 text-xl"></i>
+          <h3 class="font-serif-editorial font-extrabold text-lg">Manage Student Roster &amp; Job Offer Roles</h3>
+        </div>
+        <button onclick="toggleSetupModal(false)" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Left: Student Roster -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="studentInput" class="font-bold text-slate-800 text-sm">
+              1. Student Names (One per line)
+            </label>
+            <button onclick="clearStudents()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Clear All</button>
+          </div>
+          <p class="text-xs text-slate-500">Adult learners in your conversation class. Saved automatically.</p>
+          <textarea id="studentInput" rows="12" class="w-full rounded-2xl border-2 border-[#E2D5BE] bg-white p-3.5 text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-600 transition" placeholder="Ms. Ally&#10;Mr. Budi&#10;Ms. Key"></textarea>
+          <div class="flex items-center justify-between text-xs text-slate-500 mt-1">
+            <button onclick="loadSampleStudents()" class="text-amber-700 font-bold hover:underline cursor-pointer">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Load 10 Sample Names
+            </button>
+            <span id="modalStudentCount" class="font-semibold">10 students</span>
+          </div>
+        </div>
+
+        <!-- Right: Job Roles & Conversation Prompts -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="rolesInput" class="font-bold text-slate-800 text-sm">
+              2. Job Positions &amp; Roleplay Prompts
+            </label>
+            <button onclick="resetDefaultRoles()" class="text-xs font-semibold text-amber-700 hover:underline cursor-pointer">Reset Default</button>
+          </div>
+          <p class="text-xs text-slate-500">Format: <code class="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900">Job Title | Department | Question | Starter</code></p>
+          <textarea id="rolesInput" rows="12" class="w-full rounded-2xl border-2 border-[#E2D5BE] bg-white p-3.5 text-xs leading-relaxed font-medium text-slate-800 focus:outline-none focus:border-amber-600 transition"></textarea>
+          <p class="text-xs text-slate-500 mt-1">
+            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Two students receiving the same Job Title automatically pair up in "Hired Team"!
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-[#F5EFE2] border-t border-[#E2D5BE] flex items-center justify-end gap-3">
+        <button onclick="toggleSetupModal(false)" class="px-4 py-2.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="saveSetupAndClose()" class="px-6 py-2.5 rounded-xl font-bold text-sm bg-[#182232] hover:bg-[#25334a] text-amber-300 border border-amber-400/40 shadow transition cursor-pointer">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save &amp; Reseal Envelopes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box (Replaces alert()) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#182232] text-amber-50 border-l-4 border-amber-400 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+      <span id="toastIcon" class="text-xl">✉️</span>
+      <div>
+        <p id="toastTitle" class="font-bold text-sm text-amber-300">Notification</p>
+        <p id="toastMessage" class="text-xs text-slate-300 mt-0.5">Message here</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. STORAGE KEYS & DEFAULT CLASSROOM DATA
+    // ==========================================
+    const STORAGE_STUDENTS_KEY = 'job_offer_env_students_v1';
+    const STORAGE_ROLES_KEY = 'job_offer_env_roles_v1';
+
+    const DEFAULT_STUDENTS = [
+      "Ms. Ally", "Mr. Budi", "Ms. Key", "Mr. Reza", "Ms. Clara",
+      "Mr. Dimas", "Ms. Nina", "Mr. Ardi", "Ms. Tari", "Mr. Kevin"
+    ];
+
+    const DEFAULT_JOB_ROLES = [
+      {
+        title: "Hotel Receptionist",
+        dept: "Hospitality & Front Desk",
+        icon: "🏨",
+        color: { bg: "bg-sky-50", border: "border-sky-300", badge: "bg-sky-600 text-white", pill: "bg-sky-100 text-sky-800" },
+        prompts: [
+          { q: "What do you say when a guest arrives at the hotel?", hint: "Starter: Good morning! Welcome to our hotel. How can I help you?" },
+          { q: "What is your favorite thing about working at a hotel?", hint: "Starter: I love meeting new people and helping guests every day." }
+        ]
+      },
+      {
+        title: "Graphic Designer",
+        dept: "Creative & Branding Studio",
+        icon: "🎨",
+        color: { bg: "bg-violet-50", border: "border-violet-300", badge: "bg-violet-600 text-white", pill: "bg-violet-100 text-violet-800" },
+        prompts: [
+          { q: "What colors or designs do you like to create?", hint: "Starter: I like designing colorful logos and posters on my laptop." },
+          { q: "How do you get new creative ideas for your work?", hint: "Starter: When I need ideas, I look at art, nature, or drink coffee!" }
+        ]
+      },
+      {
+        title: "Executive Chef",
+        dept: "Culinary & Restaurant Kitchen",
+        icon: "👨‍🍳",
+        color: { bg: "bg-amber-50", border: "border-amber-300", badge: "bg-amber-600 text-white", pill: "bg-amber-100 text-amber-900" },
+        prompts: [
+          { q: "What is your best dish to cook for customers?", hint: "Starter: My signature dish is fried rice / pasta because it is delicious!" },
+          { q: "What ingredients do you always need in your kitchen?", hint: "Starter: In my kitchen, I always need fresh vegetables, garlic, and..." }
+        ]
+      },
+      {
+        title: "Barista & Cafe Lead",
+        dept: "Specialty Coffee & Lounge",
+        icon: "☕",
+        color: { bg: "bg-orange-50", border: "border-orange-300", badge: "bg-orange-600 text-white", pill: "bg-orange-100 text-orange-900" },
+        prompts: [
+          { q: "How do you welcome a customer to your coffee shop?", hint: "Starter: Hi there! Welcome to our cafe. What would you like to drink today?" },
+          { q: "Do you prefer hot coffee, iced latte, or sweet tea?", hint: "Starter: I personally prefer an iced latte because the weather is warm." }
+        ]
+      },
+      {
+        title: "Flight Attendant",
+        dept: "International Aviation Crew",
+        icon: "✈️",
+        color: { bg: "bg-teal-50", border: "border-teal-300", badge: "bg-teal-600 text-white", pill: "bg-teal-100 text-teal-900" },
+        prompts: [
+          { q: "Which country or city do you want to fly to first?", hint: "Starter: I want to fly to Japan / Bali first because it is beautiful!" },
+          { q: "How do you help a passenger who feels nervous on a plane?", hint: "Starter: I smile warmly and say, 'Don't worry, we are here to help you.'" }
+        ]
+      },
+      {
+        title: "Marketing Specialist",
+        dept: "Digital Growth & Media",
+        icon: "📢",
+        color: { bg: "bg-rose-50", border: "border-rose-300", badge: "bg-rose-600 text-white", pill: "bg-rose-100 text-rose-900" },
+        prompts: [
+          { q: "How do you promote a new product to customers?", hint: "Starter: We can make fun videos on social media and give a special discount!" },
+          { q: "What is an advertisement or brand that you really like?", hint: "Starter: I really like... because their ads are funny and easy to remember." }
+        ]
+      },
+      {
+        title: "Tour Guide",
+        dept: "Travel & Cultural Experiences",
+        icon: "🗺️",
+        color: { bg: "bg-emerald-50", border: "border-emerald-300", badge: "bg-emerald-600 text-white", pill: "bg-emerald-100 text-emerald-900" },
+        prompts: [
+          { q: "Which place in Indonesia do you recommend to tourists?", hint: "Starter: I recommend visiting Bandung / Yogyakarta because the food is great!" },
+          { q: "What traditional food should visitors try on your tour?", hint: "Starter: Tourists must try rendang / sate because it has amazing flavor." }
+        ]
+      },
+      {
+        title: "Customer Care Lead",
+        dept: "Client Support & Relations",
+        icon: "🎧",
+        color: { bg: "bg-indigo-50", border: "border-indigo-300", badge: "bg-indigo-600 text-white", pill: "bg-indigo-100 text-indigo-900" },
+        prompts: [
+          { q: "What do you say when a customer has a problem?", hint: "Starter: I am sorry for the trouble. Let me check and fix that for you right away!" },
+          { q: "Why is patience important in customer service?", hint: "Starter: Patience is important because listening carefully makes customers happy." }
+        ]
+      }
+    ];
+
+    const ROLE_PALETTE_CYCLE = [
+      { icon: "💼", color: { bg: "bg-sky-50", border: "border-sky-300", badge: "bg-sky-600 text-white", pill: "bg-sky-100 text-sky-800" } },
+      { icon: "🌟", color: { bg: "bg-amber-50", border: "border-amber-300", badge: "bg-amber-600 text-white", pill: "bg-amber-100 text-amber-900" } },
+      { icon: "🚀", color: { bg: "bg-emerald-50", border: "border-emerald-300", badge: "bg-emerald-600 text-white", pill: "bg-emerald-100 text-emerald-900" } },
+      { icon: "🏢", color: { bg: "bg-indigo-50", border: "border-indigo-300", badge: "bg-indigo-600 text-white", pill: "bg-indigo-100 text-indigo-900" } },
+      { icon: "🎯", color: { bg: "bg-rose-50", border: "border-rose-300", badge: "bg-rose-600 text-white", pill: "bg-rose-100 text-rose-900" } }
+    ];
+
+    let students = [];
+    let jobRoles = [];
+    let envelopes = []; // { id, candidateNum, studentName, role, opened, openedOrder }
+    let teamGroups = []; // { roleId, role, expectedCount, activePrompt }
+    let showSecretNumbers = false;
+    let soundEnabled = true;
+    let isOpeningAll = false;
+    let openSequenceCounter = 0;
+
+    // Timer state
+    let timerSeconds = 180;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    // ==========================================
+    // 2. PERSISTENCE (LOCALSTORAGE)
+    // ==========================================
+    function loadStoredState() {
+      try {
+        const rawStudents = localStorage.getItem(STORAGE_STUDENTS_KEY);
+        const rawRoles = localStorage.getItem(STORAGE_ROLES_KEY);
+        students = rawStudents ? JSON.parse(rawStudents) : [...DEFAULT_STUDENTS];
+        jobRoles = rawRoles ? JSON.parse(rawRoles) : JSON.parse(JSON.stringify(DEFAULT_JOB_ROLES));
+        if (!Array.isArray(students) || students.length === 0) students = [...DEFAULT_STUDENTS];
+        if (!Array.isArray(jobRoles) || jobRoles.length === 0) jobRoles = JSON.parse(JSON.stringify(DEFAULT_JOB_ROLES));
+      } catch (e) {
+        students = [...DEFAULT_STUDENTS];
+        jobRoles = JSON.parse(JSON.stringify(DEFAULT_JOB_ROLES));
+      }
+    }
+
+    function saveStoredState() {
+      try {
+        localStorage.setItem(STORAGE_STUDENTS_KEY, JSON.stringify(students));
+        localStorage.setItem(STORAGE_ROLES_KEY, JSON.stringify(jobRoles));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // ==========================================
+    // 3. WEB AUDIO API SOUND EFFECTS
+    // ==========================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (kind === 'unseal') {
+          // Crisp paper rustle (filtered white noise) + celebratory You're Hired chime
+          const bufferSize = Math.floor(ctx.sampleRate * 0.16);
+          const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1800, now);
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.16, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ctx.destination);
+          noise.start(now);
+
+          // Warm chime note (C5 -> G5)
+          [523.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.1);
+            gain.gain.setValueAtTime(0.001, now + 0.08 + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.13, now + 0.1 + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55 + idx * 0.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + 0.08 + idx * 0.1);
+            osc.stop(now + 0.6 + idx * 0.1);
+          });
+        } else if (kind === 'match') {
+          // Celebratory 3-note fanfare chord (C5 - E5 - G5 - C6)
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.7);
+          });
+        } else if (kind === 'seal') {
+          // Crisp stamp thud
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.12);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } else if (kind === 'timerEnd') {
+          [880, 880, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.24);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.24);
+            gain.gain.exponentialRampToValueAtTime(0.2, now + idx * 0.24 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.24 + 0.55);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.24);
+            osc.stop(now + idx * 0.24 + 0.6);
+          });
+        }
+      } catch (e) {
+        // Ignore audio autoplay blocks
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.innerHTML = soundEnabled
+        ? '<i class="fa-solid fa-volume-high"></i>'
+        : '<i class="fa-solid fa-volume-xmark text-slate-500"></i>';
+      showToast(
+        soundEnabled ? "Sound Effects On" : "Sound Muted",
+        soundEnabled ? "Envelope rustle & match chimes enabled." : "Audio effects muted.",
+        soundEnabled ? "🔊" : "🔇"
+      );
+    }
+
+    // ==========================================
+    // 4. CONFETTI BURST ON TEAM MATCH
+    // ==========================================
+    function triggerConfettiBurst(originEl) {
+      const colors = ['#C88A1E', '#157A55', '#EAB308', '#0284C7', '#DC2626'];
+      let startX = window.innerWidth * 0.78;
+      let startY = window.innerHeight * 0.35;
+
+      if (originEl) {
+        const rect = originEl.getBoundingClientRect();
+        if (rect.width > 0) {
+          startX = rect.left + rect.width / 2;
+          startY = rect.top + 36;
+        }
+      }
+
+      for (let i = 0; i < 24; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.left = `${startX}px`;
+        piece.style.top = `${startY}px`;
+        document.body.appendChild(piece);
+
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.4;
+        const velocity = 55 + Math.random() * 95;
+        const dx = Math.cos(angle) * velocity;
+        const dy = Math.sin(angle) * velocity - 30;
+        const rot = (Math.random() - 0.5) * 540;
+
+        const anim = piece.animate(
+          [
+            { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
+            { transform: `translate(${dx}px, ${dy + 90}px) rotate(${rot}deg) scale(0.7)`, opacity: 0 }
+          ],
+          {
+            duration: 850 + Math.random() * 350,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+          }
+        );
+        anim.onfinish = () => piece.remove();
+      }
+    }
+
+    // ==========================================
+    // 5. SHUFFLE & PAIR ASSIGNMENT LOGIC
+    // ==========================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function shuffleAndSealEnvelopes(notify = false) {
+      if (isOpeningAll) return;
+      openSequenceCounter = 0;
+
+      const totalStudents = students.length;
+      if (totalStudents === 0) {
+        envelopes = [];
+        teamGroups = [];
+        renderAll();
+        return;
+      }
+
+      // Calculate how many team groups are needed (pairs of 2, or 1 trio if odd)
+      const numTeams = Math.max(1, Math.floor(totalStudents / 2));
+      const shuffledRoles = shuffleArray(jobRoles);
+
+      // Prepare role slots for each team
+      const roleSlots = [];
+      teamGroups = [];
+
+      for (let t = 0; t < numTeams; t++) {
+        const baseRole = shuffledRoles[t % shuffledRoles.length];
+        // If there are more teams than distinct roles, append Division I / II so teams remain distinct
+        const duplicateCycle = Math.floor(t / shuffledRoles.length);
+        const roleTitle = duplicateCycle > 0 ? `${baseRole.title} (Team ${duplicateCycle + 1})` : baseRole.title;
+        const roleId = `role-team-${t}`;
+        const teamSize = (totalStudents % 2 === 1 && t === numTeams - 1) ? 3 : 2;
+
+        const teamRoleObj = {
+          ...baseRole,
+          roleId,
+          displayTitle: roleTitle
+        };
+
+        const starterPrompt = baseRole.prompts[Math.floor(Math.random() * baseRole.prompts.length)];
+        teamGroups.push({
+          roleId,
+          role: teamRoleObj,
+          expectedCount: teamSize,
+          activePrompt: starterPrompt,
+          celebrated: false
+        });
+
+        for (let s = 0; s < teamSize; s++) {
+          roleSlots.push(teamRoleObj);
+        }
+      }
+
+      // Shuffle roleSlots across students so envelope positions are completely randomized
+      const randomizedSlots = shuffleArray(roleSlots);
+
+      envelopes = students.map((studentName, idx) => ({
+        id: idx,
+        candidateNum: String(idx + 1).padStart(2, '0'),
+        studentName,
+        role: randomizedSlots[idx] || teamGroups[0].role,
+        opened: false,
+        openedOrder: 0
+      }));
+
+      renderAll();
+      if (notify) {
+        playSound('seal');
+        showToast("Envelopes Sealed!", `${envelopes.length} confidential job offers shuffled & wax-sealed.`, "✉️");
+      }
+    }
+
+    // ==========================================
+    // 6. RENDERING ENVELOPES & HIRED TEAM PANEL
+    // ==========================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderEnvelopesGrid() {
+      const grid = document.getElementById('envelopesGrid');
+      const openedCount = envelopes.filter(e => e.opened).length;
+      document.getElementById('studentCountBadge').textContent = students.length;
+      document.getElementById('openedCounterBadge').textContent = `${openedCount} / ${envelopes.length} Envelopes Opened`;
+
+      if (envelopes.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-[#FFFDF9] rounded-3xl border-2 border-dashed border-[#D5C6AA] p-10 text-center">
+            <div class="text-4xl mb-2">📭</div>
+            <p class="font-bold text-slate-800">No Candidates in Roster</p>
+            <p class="text-xs text-slate-500 mt-1">Click <strong>"Roster &amp; Job Roles"</strong> above to add student names.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = envelopes.map((env, idx) => {
+        const c = env.role.color;
+        const primaryLabel = showSecretNumbers ? `Candidate #${env.candidateNum}` : env.studentName;
+        const secondaryLabel = showSecretNumbers ? 'CONFIDENTIAL CANDIDATE' : `CANDIDATE #${env.candidateNum}`;
+
+        return `
+          <div class="envelope-stage">
+            <div id="env-card-${idx}"
+                 onclick="handleEnvelopeClick(${idx})"
+                 class="envelope-card ${env.opened ? 'is-opened' : ''}"
+                 title="${env.opened ? 'Click to inspect offer letter' : 'Click to break wax seal & open job offer'}">
+              
+              <!-- Back of Envelope -->
+              <div class="envelope-back">
+                <div class="px-4 pt-3 flex items-center justify-between text-[10px] font-mono-code font-bold text-amber-900/55 uppercase tracking-widest">
+                  <span>CONFIDENTIAL</span>
+                  <span>OFFER LETTER</span>
+                </div>
+              </div>
+
+              <!-- Rising Official Offer Letter Inside -->
+              <div class="offer-letter-sheet">
+                <div class="flex items-start justify-between gap-2 border-b border-[#EDE3D0] pb-1.5">
+                  <div class="min-w-0">
+                    <span class="font-mono-code text-[9px] font-bold uppercase tracking-wider text-amber-700 block">
+                      OFFER OF EMPLOYMENT
+                    </span>
+                    <div class="font-extrabold text-slate-900 text-xs sm:text-sm truncate" title="${escapeHtml(env.studentName)}">
+                      ${escapeHtml(env.studentName)}
+                    </div>
+                  </div>
+                  <span class="hired-ink-stamp px-1.5 py-0.5 rounded font-mono-code text-[9px] font-extrabold shrink-0">
+                    HIRED!
+                  </span>
+                </div>
+
+                <!-- Revealed Job Position -->
+                <div class="my-auto py-1.5 flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl ${c.bg} border ${c.border} flex items-center justify-center text-xl shrink-0 shadow-xs">
+                    ${env.role.icon}
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-serif-editorial font-extrabold text-slate-900 text-sm sm:text-base leading-tight truncate" title="${escapeHtml(env.role.displayTitle)}">
+                      ${escapeHtml(env.role.displayTitle)}
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-500 truncate mt-0.5">
+                      ${escapeHtml(env.role.dept)}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Footer Metadata -->
+                <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400 pt-1 border-t border-[#F0E8D8]">
+                  <span class="font-mono-code">#${env.candidateNum}</span>
+                  <span class="text-amber-700 font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-magnifying-glass-plus text-[9px]"></i> View Letter
+                  </span>
+                </div>
+              </div>
+
+              <!-- Front Pocket Folds -->
+              <div class="envelope-pocket">
+                <div class="pocket-left-fold"></div>
+                <div class="pocket-right-fold"></div>
+                <div class="pocket-bottom-fold"></div>
+              </div>
+
+              <!-- Top Triangular Flap -->
+              <div class="envelope-flap"></div>
+
+              <!-- Crimson & Gold Foil Wax Seal -->
+              <div class="wax-seal">
+                <i class="fa-solid fa-award text-sm leading-none"></i>
+                <span class="font-mono-code text-[8px] font-extrabold tracking-widest mt-0.5">HIRED</span>
+              </div>
+
+              <!-- Front Nameplate on Closed Envelope -->
+              <div class="envelope-front-label">
+                <div class="bg-[#FFFDF9]/95 backdrop-blur-xs border border-[#D8C9AE] rounded-xl px-3 py-2 shadow-sm text-center">
+                  <div class="font-mono-code text-[9px] font-bold tracking-widest text-amber-800 uppercase">
+                    ${escapeHtml(secondaryLabel)}
+                  </div>
+                  <div class="font-extrabold text-slate-900 text-sm sm:text-base truncate mt-0.5">
+                    ${escapeHtml(primaryLabel)}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHiredTeamPanel(newlyMatchedRoleId = null) {
+      const panel = document.getElementById('hiredTeamPanel');
+      const openedEnvelopes = envelopes.filter(e => e.opened);
+
+      // Count fully matched teams
+      let matchedTeamCount = 0;
+      teamGroups.forEach(tg => {
+        const members = openedEnvelopes.filter(e => e.role.roleId === tg.roleId);
+        if (members.length >= tg.expectedCount) matchedTeamCount++;
+      });
+
+      document.getElementById('matchedTeamsBadge').textContent = `${matchedTeamCount} / ${teamGroups.length} Teams Ready`;
+
+      if (openedEnvelopes.length === 0) {
+        panel.innerHTML = `
+          <div class="bg-[#FFFDF9] rounded-3xl border-2 border-dashed border-[#D5C6AA] p-7 text-center shadow-xs">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center text-xl mb-3 border border-amber-200">
+              <i class="fa-solid fa-people-arrows"></i>
+            </div>
+            <h4 class="font-serif-editorial font-extrabold text-slate-900 text-base">
+              No Offers Unsealed Yet
+            </h4>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              As students open their envelopes on the left, those who get the <strong>same job role</strong> will automatically pair up here!
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Show teams that have at least 1 opened envelope, sorted by most recently active
+      const activeTeams = teamGroups
+        .map(tg => {
+          const members = openedEnvelopes
+            .filter(e => e.role.roleId === tg.roleId)
+            .sort((a, b) => a.openedOrder - b.openedOrder);
+          const latestOrder = members.reduce((max, m) => Math.max(max, m.openedOrder), 0);
+          return { ...tg, members, latestOrder };
+        })
+        .filter(tg => tg.members.length > 0)
+        .sort((a, b) => b.latestOrder - a.latestOrder);
+
+      panel.innerHTML = activeTeams.map(team => {
+        const r = team.role;
+        const c = r.color;
+        const isMatched = team.members.length >= team.expectedCount;
+        const isFreshMatch = newlyMatchedRoleId === team.roleId;
+
+        // Build slots (2 or 3 slots depending on expectedCount)
+        const slotCards = [];
+        for (let s = 0; s < team.expectedCount; s++) {
+          const member = team.members[s];
+          if (member) {
+            slotCards.push(`
+              <div class="bg-white rounded-xl p-2.5 border ${c.border} shadow-2xs flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg ${c.badge} flex items-center justify-center font-mono-code font-extrabold text-xs shrink-0">
+                  #${member.candidateNum}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="font-extrabold text-slate-900 text-xs sm:text-sm truncate" title="${escapeHtml(member.studentName)}">
+                    ${escapeHtml(member.studentName)}
+                  </div>
+                  <div class="text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-check text-[9px]"></i> Offer Accepted
+                  </div>
+                </div>
+              </div>
+            `);
+          } else {
+            slotCards.push(`
+              <div class="rounded-xl p-2.5 border-2 border-dashed border-amber-300/80 bg-white/60 flex items-center gap-2.5 animate-pulse">
+                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0">
+                  <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-amber-900">Waiting for partner envelope...</div>
+                  <div class="text-[10px] text-slate-500">Same role needed to match</div>
+                </div>
+              </div>
+            `);
+          }
+        }
+
+        return `
+          <div id="team-card-${team.roleId}" class="${isFreshMatch ? 'team-matched-card' : ''} bg-[#FFFDF9] rounded-3xl p-4 shadow-md border-2 ${isMatched ? 'border-emerald-500' : c.border} flex flex-col gap-3 transition-all">
+            
+            <!-- Team Role Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-2xl ${c.bg} border ${c.border} flex items-center justify-center text-xl shrink-0">
+                  ${r.icon}
+                </div>
+                <div class="min-w-0">
+                  <h4 class="font-serif-editorial font-extrabold text-slate-900 text-sm sm:text-base leading-tight truncate" title="${escapeHtml(r.displayTitle)}">
+                    ${escapeHtml(r.displayTitle)}
+                  </h4>
+                  <p class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(r.dept)}</p>
+                </div>
+              </div>
+
+              ${isMatched ? `
+                <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-xs">
+                  <i class="fa-solid fa-sparkles"></i> TEAM MATCHED!
+                </span>
+              ` : `
+                <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                  ${team.members.length} / ${team.expectedCount} Hired
+                </span>
+              `}
+            </div>
+
+            <!-- Partner Slots -->
+            <div class="${c.bg} rounded-2xl p-2.5 border ${c.border} flex flex-col gap-2">
+              ${slotCards.join('')}
+            </div>
+
+            <!-- Unlocked Conversation Prompt when Matched -->
+            ${isMatched ? `
+              <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-300 p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1">
+                    <i class="fa-solid fa-comments"></i> Roleplay Conversation Prompt
+                  </span>
+                  <button onclick="rerollTeamPrompt('${team.roleId}')" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition cursor-pointer" title="Switch conversation prompt">
+                    <i class="fa-solid fa-shuffle mr-1"></i>New Topic
+                  </button>
+                </div>
+                <p class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug">
+                  "${escapeHtml(team.activePrompt.q)}"
+                </p>
+                <div class="mt-2 px-2.5 py-1.5 rounded-xl bg-white/90 border border-emerald-200 text-[11px] font-medium text-slate-700">
+                  💡 ${escapeHtml(team.activePrompt.hint)}
+                </div>
+              </div>
+            ` : ''}
+
+          </div>
+        `;
+      }).join('');
+
+      if (newlyMatchedRoleId) {
+        setTimeout(() => {
+          const cardEl = document.getElementById(`team-card-${newlyMatchedRoleId}`);
+          triggerConfettiBurst(cardEl);
+        }, 60);
+      }
+    }
+
+    function renderAll() {
+      renderEnvelopesGrid();
+      renderHiredTeamPanel(null);
+    }
+
+    // ==========================================
+    // 7. INTERACTIONS: OPEN SINGLE, WAVE OPEN, INSPECT
+    // ==========================================
+    function handleEnvelopeClick(index) {
+      const env = envelopes[index];
+      if (!env) return;
+
+      if (env.opened) {
+        openInspectModal(env);
+        return;
+      }
+
+      openSingleEnvelope(index);
+    }
+
+    function openSingleEnvelope(index) {
+      const env = envelopes[index];
+      if (!env || env.opened) return;
+
+      openSequenceCounter++;
+      env.opened = true;
+      env.openedOrder = openSequenceCounter;
+
+      // Animate card directly for smoothness without full-grid flicker
+      const cardEl = document.getElementById(`env-card-${index}`);
+      if (cardEl) {
+        cardEl.classList.add('is-opened');
+        cardEl.title = 'Click to inspect offer letter';
+      }
+
+      const openedCount = envelopes.filter(e => e.opened).length;
+      document.getElementById('openedCounterBadge').textContent = `${openedCount} / ${envelopes.length} Envelopes Opened`;
+
+      // Check if this completed a team match
+      const team = teamGroups.find(tg => tg.roleId === env.role.roleId);
+      const currentTeamMembers = envelopes.filter(e => e.opened && e.role.roleId === env.role.roleId);
+      const justMatched = team && !team.celebrated && currentTeamMembers.length >= team.expectedCount;
+
+      if (justMatched) {
+        team.celebrated = true;
+        playSound('match');
+        const names = currentTeamMembers.map(m => m.studentName).join(' & ');
+        showToast("Team Matched!", `${names} are hired as ${team.role.displayTitle}!`, "🎉");
+        renderHiredTeamPanel(team.roleId);
+      } else {
+        playSound('unseal');
+        renderHiredTeamPanel(null);
+      }
+    }
+
+    function openAllEnvelopesWave() {
+      if (isOpeningAll) return;
+      const unopenedIndices = envelopes
+        .map((e, idx) => (!e.opened ? idx : -1))
+        .filter(idx => idx !== -1);
+
+      if (unopenedIndices.length === 0) {
+        showToast("All Opened", "Every candidate has already opened their job offer!", "✨");
+        return;
+      }
+
+      isOpeningAll = true;
+      const btn = document.getElementById('openAllBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-70', 'cursor-not-allowed');
+
+      unopenedIndices.forEach((envIdx, waveStep) => {
+        setTimeout(() => {
+          openSingleEnvelope(envIdx);
+          if (waveStep === unopenedIndices.length - 1) {
+            isOpeningAll = false;
+            btn.disabled = false;
+            btn.classList.remove('opacity-70', 'cursor-not-allowed');
+          }
+        }, waveStep * 210);
+      });
+    }
+
+    function openInspectModal(env) {
+      const modal = document.getElementById('letterInspectModal');
+      const body = document.getElementById('inspectModalBody');
+      const r = env.role;
+      const c = r.color;
+
+      const team = teamGroups.find(tg => tg.roleId === r.roleId);
+      const partners = envelopes.filter(e => e.opened && e.role.roleId === r.roleId && e.id !== env.id);
+
+      body.innerHTML = `
+        <div class="rounded-2xl ${c.bg} border ${c.border} p-4 flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-white border ${c.border} flex items-center justify-center text-3xl shadow-xs shrink-0">
+            ${r.icon}
+          </div>
+          <div>
+            <div class="font-mono-code text-[11px] font-bold text-slate-500">CANDIDATE #${env.candidateNum}</div>
+            <div class="font-extrabold text-slate-900 text-lg">${escapeHtml(env.studentName)}</div>
+            <div class="font-serif-editorial font-extrabold text-amber-800 text-base mt-0.5">
+              ${escapeHtml(r.displayTitle)}
+            </div>
+            <div class="text-xs font-semibold text-slate-600">${escapeHtml(r.dept)}</div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-600 leading-relaxed bg-[#F7F3EB] p-3.5 rounded-2xl border border-[#E2D5BE]">
+          "Dear <strong>${escapeHtml(env.studentName)}</strong>, we are delighted to offer you the position of <strong>${escapeHtml(r.displayTitle)}</strong> in our <strong>${escapeHtml(r.dept)}</strong> division. Welcome aboard!"
+        </div>
+
+        <div class="border-t border-[#E5D8C0] pt-3">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            Conversation Partner Status
+          </div>
+          ${partners.length > 0 ? `
+            <div class="flex flex-wrap gap-2">
+              ${partners.map(p => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-extrabold">
+                  <i class="fa-solid fa-handshake"></i> Partner: ${escapeHtml(p.studentName)} (#${p.candidateNum})
+                </span>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl">
+              ⏳ Your partner's envelope has not been opened yet!
+            </p>
+          `}
+        </div>
+
+        ${team && partners.length > 0 ? `
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 mb-1">Roleplay Topic</div>
+            <p class="font-extrabold text-slate-900 text-sm">"${escapeHtml(team.activePrompt.q)}"</p>
+            <p class="text-xs text-slate-600 mt-1">💡 ${escapeHtml(team.activePrompt.hint)}</p>
+          </div>
+        ` : ''}
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInspectModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('letterInspectModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function rerollTeamPrompt(roleId) {
+      const team = teamGroups.find(tg => tg.roleId === roleId);
+      if (!team) return;
+
+      const available = team.role.prompts.filter(p => p.q !== team.activePrompt.q);
+      if (available.length > 0) {
+        team.activePrompt = available[Math.floor(Math.random() * available.length)];
+      } else {
+        // Fallback to any prompt across all job roles if only 1 prompt was configured for this role
+        const allPrompts = jobRoles.flatMap(r => r.prompts).filter(p => p.q !== team.activePrompt.q);
+        if (allPrompts.length > 0) {
+          team.activePrompt = allPrompts[Math.floor(Math.random() * allPrompts.length)];
+        }
+      }
+
+      playSound('unseal');
+      renderHiredTeamPanel(null);
+    }
+
+    function toggleLabelMode() {
+      showSecretNumbers = !showSecretNumbers;
+      const icon = document.getElementById('labelModeIcon');
+      const text = document.getElementById('labelModeText');
+
+      if (showSecretNumbers) {
+        icon.className = 'fa-solid fa-hashtag text-amber-400';
+        text.textContent = 'Secret Numbers';
+        showToast("Secret Number Mode", "Closed envelopes display Candidate #01, #02... for extra suspense!", "🎭");
+      } else {
+        icon.className = 'fa-solid fa-user-tag text-amber-400';
+        text.textContent = 'Show Names';
+        showToast("Student Name Mode", "Closed envelopes display student names directly.", "🪪");
+      }
+      renderEnvelopesGrid();
+    }
+
+    // ==========================================
+    // 8. SPEAKING COUNTDOWN TIMER
+    // ==========================================
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById('timerDisplay');
+      el.textContent = formatTimer(timerSeconds);
+      if (timerSeconds <= 15 && timerSeconds > 0) {
+        el.classList.add('text-rose-400');
+      } else {
+        el.classList.remove('text-rose-400');
+      }
+    }
+
+    function setTimerMinutes(mins) {
+      stopTimerOnly();
+      timerSeconds = mins * 60;
+      updateTimerUI();
+      showToast("Speaking Timer Set", `Timer set to ${mins} minutes.`, "⏱️");
+    }
+
+    function toggleTimer() {
+      if (isTimerRunning) {
+        stopTimerOnly();
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 180;
+        isTimerRunning = true;
+        document.getElementById('timerToggleBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerUI();
+          if (timerSeconds <= 0) {
+            stopTimerOnly();
+            playSound('timerEnd');
+            showToast("Time's Up!", "Great job practicing! Wrap up your roleplay conversation.", "🔔");
+          }
+        }, 1000);
+      }
+    }
+
+    function stopTimerOnly() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerToggleBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+    }
+
+    function resetTimer() {
+      stopTimerOnly();
+      timerSeconds = 180;
+      updateTimerUI();
+    }
+
+    // ==========================================
+    // 9. ROSTER & JOB ROLES MODAL EDITOR
+    // ==========================================
+    function toggleSetupModal(show) {
+      const modal = document.getElementById('setupModal');
+      if (show) {
+        document.getElementById('studentInput').value = students.join('\n');
+        document.getElementById('rolesInput').value = jobRoles
+          .map(r => {
+            const p = r.prompts[0] || { q: "Tell your partner about your new job!", hint: "Starter: In my new job, I..." };
+            const cleanHint = p.hint.replace(/^Starter:\s*/i, '');
+            return `${r.title} | ${r.dept} | ${p.q} | ${cleanHint}`;
+          })
+          .join('\n');
+        updateModalCount();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function updateModalCount() {
+      const count = document.getElementById('studentInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean).length;
+      document.getElementById('modalStudentCount').textContent = `${count} student${count === 1 ? '' : 's'}`;
+    }
+
+    document.getElementById('studentInput').addEventListener('input', updateModalCount);
+
+    function clearStudents() {
+      document.getElementById('studentInput').value = '';
+      updateModalCount();
+    }
+
+    function loadSampleStudents() {
+      document.getElementById('studentInput').value = DEFAULT_STUDENTS.join('\n');
+      updateModalCount();
+    }
+
+    function resetDefaultRoles() {
+      document.getElementById('rolesInput').value = DEFAULT_JOB_ROLES
+        .map(r => {
+          const p = r.prompts[0];
+          const cleanHint = p.hint.replace(/^Starter:\s*/i, '');
+          return `${r.title} | ${r.dept} | ${p.q} | ${cleanHint}`;
+        })
+        .join('\n');
+    }
+
+    function saveSetupAndClose() {
+      const rawStudents = document.getElementById('studentInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const dedupedStudents = [];
+      const seen = new Set();
+      rawStudents.forEach(name => {
+        let unique = name;
+        let n = 2;
+        while (seen.has(unique.toLowerCase())) {
+          unique = `${name} (${n++})`;
+        }
+        seen.add(unique.toLowerCase());
+        dedupedStudents.push(unique);
+      });
+
+      const parsedRoles = document.getElementById('rolesInput').value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map((line, idx) => {
+          const parts = line.split('|').map(p => p.trim());
+          const title = parts[0] || `Specialist ${idx + 1}`;
+          const dept = parts[1] || "Corporate Operations";
+          const q = parts[2] || `What do you do as a ${title}?`;
+          const rawHint = parts[3] || `As a ${title}, I help customers and work with my team!`;
+          const hint = rawHint.toLowerCase().startsWith('starter:') ? rawHint : `Starter: ${rawHint}`;
+
+          // Preserve default icon/color/secondary prompts if title matches a default role
+          const existingDefault = DEFAULT_JOB_ROLES.find(d => d.title.toLowerCase() === title.toLowerCase());
+          if (existingDefault) {
+            const extraPrompts = existingDefault.prompts.filter(ep => ep.q !== q);
+            return {
+              ...existingDefault,
+              title,
+              dept,
+              prompts: [{ q, hint }, ...extraPrompts]
+            };
+          }
+
+          const palette = ROLE_PALETTE_CYCLE[idx % ROLE_PALETTE_CYCLE.length];
+          return {
+            title,
+            dept,
+            icon: palette.icon,
+            color: palette.color,
+            prompts: [{ q, hint }]
+          };
+        });
+
+      students = dedupedStudents;
+      jobRoles = parsedRoles.length > 0 ? parsedRoles : JSON.parse(JSON.stringify(DEFAULT_JOB_ROLES));
+      saveStoredState();
+
+      toggleSetupModal(false);
+      shuffleAndSealEnvelopes(false);
+      playSound('seal');
+      showToast("Saved & Resealed", `${students.length} envelopes sealed with ${jobRoles.length} job roles.`, "✅");
+    }
+
+    // ==========================================
+    // 10. TOAST & INITIALIZATION
+    // ==========================================
+    let toastTimer = null;
+    function showToast(title, message, icon = "✉️") {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    window.onload = function () {
+      loadStoredState();
+      shuffleAndSealEnvelopes(false);
+      updateTimerUI();
+    };
+  </script>
+</body>
+</html>
