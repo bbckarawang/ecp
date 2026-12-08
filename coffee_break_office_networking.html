@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>"Coffee Break" Office Networking — You Are Hired!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f5efe6;
+      background-image: 
+        radial-gradient(#d6c7b2 1px, transparent 1px),
+        radial-gradient(#e5dac9 1px, #f5efe6 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #2c1e16;
+      overflow-x: hidden;
+    }
+
+    /* Warm Cafe Wood & Tile Textures */
+    .wood-header {
+      background: linear-gradient(135deg, #3e2723 0%, #4e342e 60%, #5d4037 100%);
+      border-bottom: 4px solid #d97706;
+    }
+
+    .cafe-table-surface {
+      background: radial-gradient(circle at 30% 30%, #a1662f, #6f4219);
+      box-shadow: 0 10px 20px -5px rgba(62, 39, 35, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      border: 4px solid #4e2d10;
+    }
+
+    /* Steam animation for coffee cups */
+    @keyframes steamRise {
+      0% { transform: translateY(0) scale(1); opacity: 0.7; }
+      50% { transform: translateY(-6px) scale(1.15); opacity: 0.4; }
+      100% { transform: translateY(-12px) scale(0.9); opacity: 0; }
+    }
+    .steam-1 { animation: steamRise 2.2s infinite ease-in-out; }
+    .steam-2 { animation: steamRise 2.2s infinite ease-in-out 0.7s; }
+
+    /* Walking bounce animation when avatars move */
+    @keyframes walkBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-8px) rotate(-4deg); }
+      75% { transform: translateY(-8px) rotate(4deg); }
+    }
+    .avatar-walking {
+      animation: walkBounce 0.38s infinite ease-in-out;
+      z-index: 50 !important;
+    }
+
+    /* Pop-in animation for table tent prompt */
+    @keyframes popTent {
+      0% { transform: scale(0.7) translateY(10px); opacity: 0; }
+      70% { transform: scale(1.03) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .prompt-pop {
+      animation: popTent 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Floating avatar chip transition */
+    .moving-avatar {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      transition: left 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #ede4d7; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #b08968; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7f5539; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation / Office Lounge Header -->
+  <header class="wood-header text-amber-50 shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Branding & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500 text-stone-900 flex items-center justify-center text-xl shadow-inner font-extrabold">
+          <i class="fa-solid fa-mug-hot"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+              "Coffee Break" Office Networking
+            </h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <i class="fa-solid fa-id-badge"></i> You Are Hired!
+            </span>
+          </div>
+          <p class="text-xs text-amber-200/80">Basic English Small Talk &bull; Partner Shuffler</p>
+        </div>
+      </div>
+
+      <!-- Main Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Timer Widget -->
+        <div class="flex items-center bg-stone-900/60 border border-amber-500/30 rounded-xl px-2.5 py-1.5 gap-2">
+          <i class="fa-regular fa-clock text-amber-400 text-sm"></i>
+          <span id="timerDisplay" class="font-mono font-bold text-base sm:text-lg text-amber-100 w-14 text-center">03:00</span>
+          <div class="flex items-center gap-1">
+            <button onclick="setTimerMinutes(3)" class="px-1.5 py-0.5 text-xs rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 transition" title="Set 3 Minutes">3m</button>
+            <button onclick="setTimerMinutes(5)" class="px-1.5 py-0.5 text-xs rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 transition" title="Set 5 Minutes">5m</button>
+            <button id="timerToggleBtn" onclick="toggleTimer()" class="ml-1 w-7 h-7 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 flex items-center justify-center text-xs font-bold transition" title="Start/Pause Timer">
+              <i class="fa-solid fa-play"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 rounded-xl bg-stone-800/80 hover:bg-stone-700 text-amber-200 border border-amber-500/20 transition" title="Toggle Sound Effects">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+
+        <!-- Roster & Prompts Setup Button -->
+        <button onclick="toggleSetupModal(true)" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-100 border border-amber-400/30 text-sm font-semibold transition shadow">
+          <i class="fa-solid fa-users-gear text-amber-400"></i>
+          <span>Roster & Topics (<span id="studentCountBadge">8</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Office Breakroom Stage -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+    <!-- Top Action Bar & Office Lounge Banner -->
+    <section class="bg-white/90 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-md border border-amber-900/10 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 text-center md:text-left">
+        <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 items-center justify-center text-2xl shrink-0">
+          🏢
+        </div>
+        <div>
+          <div class="flex items-center justify-center md:justify-start gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">Office Pantry &bull; Floor 5</span>
+            <span id="statusBadge" class="text-xs font-semibold text-stone-500">Ready for Coffee Break</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-stone-800 mt-1">
+            Grab a coffee, meet your coworker, and practice English small talk!
+          </h2>
+        </div>
+      </div>
+
+      <!-- Primary Shuffle & Reset Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full md:w-auto">
+        <button id="startBreakBtn" onclick="startCoffeeBreak()" class="flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-95 text-white font-extrabold text-base shadow-lg shadow-amber-900/20 transition cursor-pointer">
+          <span class="text-xl">☕</span>
+          <span>Start Break (Shuffle)</span>
+        </button>
+
+        <button id="resetBreakBtn" onclick="resetToElevator()" class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-stone-200 hover:bg-stone-300 active:scale-95 text-stone-800 font-bold text-sm transition cursor-pointer">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Back to Desk</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Office Elevator / Lobby Waiting Area -->
+    <section id="lobbyZone" class="bg-gradient-to-r from-stone-800 via-stone-800 to-stone-900 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-stone-700 relative overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-400/30">
+            <i class="fa-solid fa-elevator"></i>
+          </span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-wide">OFFICE ELEVATOR & LOBBY</h3>
+            <p class="text-xs text-stone-400">New hires waiting for coffee break (<span id="lobbyCount">8</span> employees)</p>
+          </div>
+        </div>
+        <div class="text-xs text-amber-300/90 bg-stone-950/50 px-3 py-1.5 rounded-xl border border-stone-700">
+          <i class="fa-solid fa-circle-info mr-1"></i> Tip: Odd numbers automatically form one group of 3
+        </div>
+      </div>
+
+      <!-- Waiting Avatars Container -->
+      <div id="lobbyAvatars" class="min-h-[76px] bg-stone-950/40 rounded-2xl p-3 border border-stone-700/70 flex flex-wrap items-center gap-3 transition-all">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Coffee Break Lounge: Coffee Tables Grid -->
+    <section class="flex-1 flex flex-col">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🪴</span>
+          <h3 class="font-extrabold text-stone-800 text-base sm:text-lg uppercase tracking-wide">Coffee Break Lounge Tables</h3>
+        </div>
+        <span id="tableSummaryText" class="text-xs sm:text-sm font-semibold text-stone-600">4 Coffee Tables Ready</span>
+      </div>
+
+      <div id="tablesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-6">
+        <!-- Coffee tables generated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Animation Layer for Walking Avatars -->
+  <div id="animationLayer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- Toast Notification Box (Replaces alert()) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-stone-900 text-amber-50 border-l-4 border-amber-500 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 max-w-sm">
+      <span id="toastIcon" class="text-xl">🔔</span>
+      <div>
+        <p id="toastTitle" class="font-bold text-sm text-amber-300">Notification</p>
+        <p id="toastMessage" class="text-xs text-stone-200 mt-0.5">Message here</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Modal: Roster & Small Talk Prompts -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4">
+    <div class="bg-[#fdfaf5] w-full max-w-3xl rounded-3xl shadow-2xl border border-amber-900/20 overflow-hidden flex flex-col max-h-[90vh]">
+      
+      <!-- Modal Header -->
+      <div class="wood-header px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-clipboard-user text-amber-400 text-xl"></i>
+          <h3 class="font-extrabold text-lg">Class Roster & Small Talk Topics</h3>
+        </div>
+        <button onclick="toggleSetupModal(false)" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Left Column: Student Roster -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="studentInput" class="font-bold text-stone-800 text-sm">
+              1. Employee / Student Names (One per line)
+            </label>
+            <button onclick="clearStudents()" class="text-xs font-semibold text-rose-600 hover:underline">Clear All</button>
+          </div>
+          <p class="text-xs text-stone-500">Paste your class list below. Each student gets a "New Hire" office badge.</p>
+          <textarea id="studentInput" rows="11" class="w-full rounded-2xl border-2 border-amber-900/15 bg-white p-3.5 text-sm font-medium text-stone-800 focus:outline-none focus:border-amber-600" placeholder="Budi&#10;Siti&#10;Andi&#10;Rina"></textarea>
+          <div class="flex items-center justify-between text-xs text-stone-500 mt-1">
+            <button onclick="loadSampleStudents()" class="text-amber-700 font-semibold hover:underline">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Load Sample Names (8)
+            </button>
+            <span id="modalStudentCount">8 students</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Small Talk Prompts -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="promptsInput" class="font-bold text-stone-800 text-sm">
+              2. Basic Office Small Talk Topics
+            </label>
+            <button onclick="resetDefaultPrompts()" class="text-xs font-semibold text-amber-700 hover:underline">Reset Default</button>
+          </div>
+          <p class="text-xs text-stone-500">Format: <code class="bg-amber-100 px-1 rounded">Question | Starter Hint</code> (one per line).</p>
+          <textarea id="promptsInput" rows="11" class="w-full rounded-2xl border-2 border-amber-900/15 bg-white p-3.5 text-xs leading-relaxed font-medium text-stone-800 focus:outline-none focus:border-amber-600"></textarea>
+          <p class="text-xs text-stone-500 mt-1">
+            <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Starter hints help basic-level adult learners start speaking with confidence!
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-amber-50 border-t border-amber-900/10 flex items-center justify-end gap-3">
+        <button onclick="toggleSetupModal(false)" class="px-4 py-2.5 rounded-xl font-bold text-sm text-stone-600 hover:bg-stone-200 transition">
+          Cancel
+        </button>
+        <button onclick="saveSetupAndClose()" class="px-6 py-2.5 rounded-xl font-bold text-sm bg-amber-600 hover:bg-amber-500 text-white shadow transition">
+          <i class="fa-solid fa-check mr-1.5"></i> Save & Apply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DEFAULT DATA & STATE
+    // ==========================================
+    const SAMPLE_STUDENTS = [
+      "Budi", "Siti", "Andi", "Rina",
+      "Dedi", "Maya", "Eko", "Tari"
+    ];
+
+    const DEFAULT_PROMPTS = [
+      { q: "What do you usually eat for lunch?", hint: "Starter: I usually eat... / My favorite lunch is..." },
+      { q: "How do you go to work?", hint: "Starter: I go to work by motorcycle / car / train..." },
+      { q: "Do you drink coffee or tea in the morning?", hint: "Starter: In the morning, I prefer... because..." },
+      { q: "What is your favorite weekend activity?", hint: "Starter: On weekends, I like to... with my family." },
+      { q: "What time do you wake up on weekdays?", hint: "Starter: I usually wake up at... o'clock." },
+      { q: "Do you like working from home or the office?", hint: "Starter: I like working from... because..." },
+      { q: "What is your dream job?", hint: "Starter: My dream job is... because I love..." },
+      { q: "What kind of music do you like?", hint: "Starter: I like listening to... music." },
+      { q: "What do you do after work to relax?", hint: "Starter: After work, I usually watch... / rest..." },
+      { q: "What is your favorite food or snack?", hint: "Starter: My favorite snack is... It tastes..." },
+      { q: "Are you a morning person or a night owl?", hint: "Starter: I am a... person because I feel energetic..." },
+      { q: "Where would you like to go for vacation?", hint: "Starter: I would like to visit... because..." },
+      { q: "What is one thing on your office desk?", hint: "Starter: On my desk, I always have a..." },
+      { q: "How many cups of water or coffee do you drink a day?", hint: "Starter: I usually drink... cups a day." }
+    ];
+
+    const JOB_TITLES = [
+      "Marketing Staff", "HR Specialist", "UI Designer", "Finance Officer",
+      "Sales Executive", "Admin Coordinator", "Product Analyst", "IT Support",
+      "Customer Success", "Project Planner", "Content Creator", "Operations Staff"
+    ];
+
+    const AVATAR_COLORS = [
+      { bg: "bg-amber-500", text: "text-stone-950", ring: "ring-amber-300" },
+      { bg: "bg-emerald-600", text: "text-white", ring: "ring-emerald-300" },
+      { bg: "bg-sky-600", text: "text-white", ring: "ring-sky-300" },
+      { bg: "bg-rose-500", text: "text-white", ring: "ring-rose-300" },
+      { bg: "bg-violet-600", text: "text-white", ring: "ring-violet-300" },
+      { bg: "bg-orange-500", text: "text-white", ring: "ring-orange-300" },
+      { bg: "bg-teal-600", text: "text-white", ring: "ring-teal-300" },
+      { bg: "bg-indigo-600", text: "text-white", ring: "ring-indigo-300" }
+    ];
+
+    let students = [...SAMPLE_STUDENTS];
+    let prompts = [...DEFAULT_PROMPTS];
+    let currentAssignments = []; // Array of { tableNumber, members: [], prompt: {q, hint} }
+    let isAnimating = false;
+    let isBreakActive = false;
+    let soundEnabled = true;
+
+    // Timer state
+    let timerSeconds = 180; // Default 3 mins
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    // ==========================================
+    // 2. WEB AUDIO API SOUND EFFECTS (NO EXTERNAL URLS)
+    // ==========================================
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playChime(type = 'start') {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'start') {
+          // Pleasant two-note cafe bell chime (E5 -> G#5)
+          const notes = [659.25, 830.61];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.14);
+            gain.gain.setValueAtTime(0.001, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.7);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 0.75);
+          });
+        } else if (type === 'end') {
+          // Triple desk bell ding when timer finishes
+          [880, 880, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.25);
+            gain.gain.setValueAtTime(0.001, now + i * 0.25);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.25 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.25 + 0.6);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.25);
+            osc.stop(now + i * 0.25 + 0.65);
+          });
+        } else if (type === 'pop') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+      } catch (e) {
+        // Ignore audio errors if browser blocks autoplay
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.innerHTML = soundEnabled
+        ? '<i class="fa-solid fa-volume-high"></i>'
+        : '<i class="fa-solid fa-volume-xmark text-stone-500"></i>';
+      showToast(soundEnabled ? "Sound On" : "Sound Muted", soundEnabled ? "Cafe bell chimes enabled." : "Audio muted.", soundEnabled ? "🔊" : "🔇");
+    }
+
+    // ==========================================
+    // 3. UI HELPERS & RENDERING
+    // ==========================================
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function getStudentMeta(name, index) {
+      const color = AVATAR_COLORS[index % AVATAR_COLORS.length];
+      const role = JOB_TITLES[index % JOB_TITLES.length];
+      return { name, initials: getInitials(name), color, role };
+    }
+
+    function createAvatarChipHTML(studentObj, state = 'lobby') {
+      // state: 'lobby' | 'seated' | 'ghost'
+      const isSeated = state === 'seated';
+      return `
+        <div data-student="${escapeHtml(studentObj.name)}"
+             class="avatar-chip flex items-center gap-2 ${isSeated ? 'bg-amber-50 border-amber-300 shadow-sm px-2.5 py-2 w-full' : 'bg-stone-800/95 border-stone-600 px-3 py-2 shadow'} border rounded-2xl select-none transition-all min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${studentObj.color.bg} ${studentObj.color.text} ring-2 ${studentObj.color.ring} flex items-center justify-center font-extrabold text-xs shrink-0 shadow-inner">
+            ${escapeHtml(studentObj.initials)}
+          </div>
+          <div class="leading-tight min-w-0 flex-1">
+            <div class="font-bold text-xs sm:text-sm truncate ${isSeated ? 'text-stone-900' : 'text-white'}" title="${escapeHtml(studentObj.name)}">${escapeHtml(studentObj.name)}</div>
+            <div class="text-[10px] font-semibold truncate ${isSeated ? 'text-amber-700' : 'text-amber-300/90'}">
+              New Hire &bull; ${escapeHtml(studentObj.role)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLobby(hideSeated = false) {
+      const lobbyContainer = document.getElementById('lobbyAvatars');
+      const lobbyCount = document.getElementById('lobbyCount');
+      document.getElementById('studentCountBadge').textContent = students.length;
+
+      if (hideSeated && isBreakActive) {
+        lobbyContainer.innerHTML = `
+          <div class="w-full py-3 text-center text-stone-400 text-xs sm:text-sm flex items-center justify-center gap-2">
+            <span class="text-base">☕</span>
+            <span>Everyone is currently enjoying their Coffee Break at the tables below!</span>
+          </div>
+        `;
+        lobbyCount.textContent = "0";
+        return;
+      }
+
+      lobbyCount.textContent = students.length;
+      if (students.length === 0) {
+        lobbyContainer.innerHTML = `<p class="text-stone-400 text-sm italic">No employees in the roster. Click "Roster & Topics" to add names.</p>`;
+        return;
+      }
+
+      lobbyContainer.innerHTML = students
+        .map((name, idx) => createAvatarChipHTML(getStudentMeta(name, idx), 'lobby'))
+        .join('');
+    }
+
+    function calculateTableGroups(studentList) {
+      // Shuffle array using Fisher-Yates
+      const indexed = studentList.map((name, idx) => getStudentMeta(name, idx));
+      for (let i = indexed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+
+      // Shuffle prompts too so each table gets a unique topic if possible
+      const shuffledPrompts = [...prompts].sort(() => Math.random() - 0.5);
+
+      const groups = [];
+      let i = 0;
+      let tableNum = 1;
+
+      while (i < indexed.length) {
+        const remaining = indexed.length - i;
+        if (remaining === 3) {
+          // Odd number handling: last 3 students share a trio table
+          groups.push({
+            tableNumber: tableNum++,
+            members: [indexed[i], indexed[i + 1], indexed[i + 2]],
+            prompt: shuffledPrompts[(tableNum - 2) % shuffledPrompts.length]
+          });
+          i += 3;
+        } else if (remaining === 1 && groups.length > 0) {
+          // Fallback if 1 remains: add to last table
+          groups[groups.length - 1].members.push(indexed[i]);
+          i += 1;
+        } else {
+          const slice = indexed.slice(i, i + 2);
+          groups.push({
+            tableNumber: tableNum++,
+            members: slice,
+            prompt: shuffledPrompts[(tableNum - 2) % shuffledPrompts.length]
+          });
+          i += slice.length;
+        }
+      }
+      return groups;
+    }
+
+    function renderEmptyTables() {
+      const grid = document.getElementById('tablesGrid');
+      const totalTables = Math.max(1, Math.floor(students.length / 2));
+      document.getElementById('tableSummaryText').textContent = `${totalTables} Coffee Table${totalTables > 1 ? 's' : ''} Ready`;
+
+      let html = '';
+      for (let t = 1; t <= totalTables; t++) {
+        html += `
+          <div id="table-card-${t}" class="bg-white/95 rounded-3xl p-5 shadow-md border-2 border-amber-900/15 flex flex-col justify-between gap-4 transition-all">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-amber-800 text-amber-50 font-extrabold text-sm flex items-center justify-center shadow-sm">${t}</span>
+                <h4 class="font-extrabold text-stone-800 text-base">Coffee Table ${t}</h4>
+              </div>
+              <span class="text-xs font-semibold text-stone-400 bg-stone-100 px-2.5 py-1 rounded-full">Available</span>
+            </div>
+
+            <!-- Visual Round Coffee Table & Seats -->
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2.5 py-3 px-3 bg-[#f9f4ec] rounded-2xl border border-amber-900/10">
+              <div id="table-${t}-seat-0" class="w-full min-h-[54px] rounded-2xl border-2 border-dashed border-amber-800/25 flex items-center justify-center text-xs text-stone-400 font-medium px-3">
+                Seat 1
+              </div>
+
+              <!-- Center Wooden Coffee Table Graphic -->
+              <div class="cafe-table-surface w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-full flex flex-col items-center justify-center text-amber-100 shrink-0 relative">
+                <div class="flex gap-1 text-[10px] text-white/70 -mt-1.5 mb-0.5">
+                  <span class="steam-1">~</span>
+                  <span class="steam-2">~</span>
+                </div>
+                <div class="flex items-center gap-0.5 text-sm">
+                  <span>☕</span><span>🥐</span>
+                </div>
+              </div>
+
+              <div id="table-${t}-seat-1" class="w-full min-h-[54px] rounded-2xl border-2 border-dashed border-amber-800/25 flex items-center justify-center text-xs text-stone-400 font-medium px-3">
+                Seat 2
+              </div>
+            </div>
+
+            <!-- Placeholder Topic Tent -->
+            <div class="rounded-2xl bg-stone-100/80 border border-stone-200 px-4 py-3 text-center text-xs text-stone-400">
+              Click <strong class="text-amber-700">"Start Break (Shuffle)"</strong> to assign partners &amp; small talk topic
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderPopulatedTables(groups, revealImmediate = true) {
+      const grid = document.getElementById('tablesGrid');
+      document.getElementById('tableSummaryText').textContent = `${groups.length} Active Coffee Table${groups.length > 1 ? 's' : ''}`;
+
+      grid.innerHTML = groups.map((group, gIdx) => {
+        const isTrio = group.members.length === 3;
+        return `
+          <div id="table-card-${group.tableNumber}" class="bg-white rounded-3xl p-5 shadow-lg border-2 ${isTrio ? 'border-amber-500/60' : 'border-amber-900/15'} flex flex-col justify-between gap-4 transition-all">
+            
+            <!-- Table Header -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-amber-700 text-white font-extrabold text-sm flex items-center justify-center shadow">${group.tableNumber}</span>
+                <div>
+                  <h4 class="font-extrabold text-stone-800 text-base leading-tight">Coffee Table ${group.tableNumber}</h4>
+                  <span class="text-[11px] font-semibold ${isTrio ? 'text-amber-700' : 'text-emerald-700'}">
+                    ${isTrio ? '👥 Trio Networking Table (3)' : '🤝 Pair Networking Table (2)'}
+                  </span>
+                </div>
+              </div>
+
+              <button onclick="rerollSingleTableTopic(${gIdx})" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 transition flex items-center gap-1.5 cursor-pointer" title="Get another Small Talk question for this table">
+                <i class="fa-solid fa-shuffle"></i>
+                <span>New Topic</span>
+              </button>
+            </div>
+
+            <!-- Table Surface & Seated Employees -->
+            <div class="bg-[#f9f4ec] rounded-2xl border border-amber-900/10 py-3.5 px-3 flex flex-col gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+                <!-- Left Seat -->
+                <div id="table-${group.tableNumber}-seat-0" class="w-full min-w-0 flex justify-center">
+                  <div class="w-full ${revealImmediate ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300">
+                    ${createAvatarChipHTML(group.members[0], 'seated')}
+                  </div>
+                </div>
+
+                <!-- Center Wooden Coffee Table -->
+                <div class="cafe-table-surface w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-full flex flex-col items-center justify-center text-amber-100 shrink-0 relative">
+                  <div class="flex gap-1 text-[10px] text-white/80 -mt-1.5 mb-0.5">
+                    <span class="steam-1">~</span>
+                    <span class="steam-2">~</span>
+                  </div>
+                  <div class="flex items-center gap-0.5 text-sm">
+                    <span>☕</span><span>${isTrio ? '🍩' : '🥐'}</span>
+                  </div>
+                </div>
+
+                <!-- Right Seat -->
+                <div id="table-${group.tableNumber}-seat-1" class="w-full min-w-0 flex justify-center">
+                  ${group.members[1] ? `
+                    <div class="w-full ${revealImmediate ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300">
+                      ${createAvatarChipHTML(group.members[1], 'seated')}
+                    </div>
+                  ` : `
+                    <div class="w-full min-h-[52px] rounded-2xl border-2 border-dashed border-amber-800/20 flex items-center justify-center text-xs text-stone-400">
+                      Empty Seat
+                    </div>
+                  `}
+                </div>
+              </div>
+
+              <!-- Optional 3rd Seat (if odd total students) -->
+              ${group.members[2] ? `
+                <div id="table-${group.tableNumber}-seat-2" class="w-full sm:w-2/3 mx-auto min-w-0 flex justify-center">
+                  <div class="w-full ${revealImmediate ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300">
+                    ${createAvatarChipHTML(group.members[2], 'seated')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+              </div>
+
+              <!-- Center Wooden Coffee Table -->
+              <div class="cafe-table-surface w-20 h-20 rounded-full flex flex-col items-center justify-center text-amber-100 shrink-0 relative my-1 sm:my-0">
+                <div class="flex gap-1.5 text-xs text-white/80 -mt-2 mb-0.5">
+                  <span class="steam-1">~</span>
+                  <span class="steam-2">~</span>
+                </div>
+                <div class="flex items-center gap-1 text-base">
+                  <span>☕</span><span>${isTrio ? '🍩' : '🥐'}</span>
+                </div>
+              </div>
+
+              <!-- Right Seat(s) -->
+              <div class="flex flex-col gap-2 items-center">
+                ${group.members[1] ? `
+                  <div id="table-${group.tableNumber}-seat-1" class="${revealImmediate ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300">
+                    ${createAvatarChipHTML(group.members[1], 'seated')}
+                  </div>
+                ` : ''}
+                ${group.members[2] ? `
+                  <div id="table-${group.tableNumber}-seat-2" class="${revealImmediate ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300">
+                    ${createAvatarChipHTML(group.members[2], 'seated')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Small Talk Table-Tent Card -->
+            <div id="table-prompt-${gIdx}" class="${revealImmediate ? 'prompt-pop' : 'opacity-0'} rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-400/50 p-4 relative shadow-sm">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                  <i class="fa-solid fa-comments text-sm"></i>
+                </div>
+                <div class="flex-1">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 mb-0.5">
+                    Small Talk Topic
+                  </div>
+                  <p class="font-extrabold text-stone-900 text-sm sm:text-base leading-snug">
+                    "${escapeHtml(group.prompt.q)}"
+                  </p>
+                  <p class="text-xs font-medium text-stone-600 mt-1.5 bg-white/80 px-2.5 py-1 rounded-lg border border-amber-200/80 inline-block">
+                    💡 ${escapeHtml(group.prompt.hint)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 4. WALKING ANIMATION & SHUFFLE LOGIC
+    // ==========================================
+    function startCoffeeBreak() {
+      if (isAnimating) return;
+      if (students.length < 2) {
+        showToast("Need More Employees", "Please add at least 2 names in Roster & Topics.", "⚠️");
+        toggleSetupModal(true);
+        return;
+      }
+
+      isAnimating = true;
+      const startBtn = document.getElementById('startBreakBtn');
+      startBtn.disabled = true;
+      startBtn.classList.add('opacity-70', 'cursor-not-allowed');
+
+      // 1. Capture starting screen coordinates of avatars currently visible (either in lobby or at previous tables)
+      const startCoords = {};
+      document.querySelectorAll('.avatar-chip').forEach(el => {
+        const name = el.getAttribute('data-student');
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          startCoords[name] = { left: rect.left, top: rect.top };
+        }
+      });
+
+      // Fallback coordinate if an avatar wasn't visible
+      const lobbyRect = document.getElementById('lobbyAvatars').getBoundingClientRect();
+
+      // 2. Generate new table groups
+      currentAssignments = calculateTableGroups(students);
+      isBreakActive = true;
+
+      // 3. Render target tables with hidden seated chips so we can measure target positions
+      renderLobby(true);
+      renderPopulatedTables(currentAssignments, false);
+
+      playChime('start');
+      document.getElementById('statusBadge').textContent = "☕ Coffee Break in Progress!";
+      document.getElementById('statusBadge').className = "text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full";
+
+      // 4. Spawn flying/walking avatars on animationLayer
+      const animLayer = document.getElementById('animationLayer');
+      animLayer.innerHTML = '';
+
+      const flyingElements = [];
+
+      currentAssignments.forEach(group => {
+        group.members.forEach((member, seatIdx) => {
+          const targetSeat = document.getElementById(`table-${group.tableNumber}-seat-${seatIdx}`);
+          if (!targetSeat) return;
+
+          const targetRect = targetSeat.getBoundingClientRect();
+          const origin = startCoords[member.name] || {
+            left: lobbyRect.left + 20 + Math.random() * 120,
+            top: lobbyRect.top + 12
+          };
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'moving-avatar';
+          wrapper.style.left = `${origin.left}px`;
+          wrapper.style.top = `${origin.top}px`;
+          wrapper.innerHTML = `<div class="avatar-walking">${createAvatarChipHTML(member, 'seated')}</div>`;
+          animLayer.appendChild(wrapper);
+
+          flyingElements.push({
+            wrapper,
+            targetLeft: targetRect.left,
+            targetTop: targetRect.top,
+            seatEl: targetSeat
+          });
+        });
+      });
+
+      // Trigger smooth walk transition on next animation frame
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          flyingElements.forEach(item => {
+            item.wrapper.style.left = `${item.targetLeft}px`;
+            item.wrapper.style.top = `${item.targetTop}px`;
+          });
+        });
+      });
+
+      // 5. Complete walk, reveal seated cards & pop open Small Talk table tents
+      setTimeout(() => {
+        animLayer.innerHTML = '';
+        flyingElements.forEach(item => {
+          const inner = item.wrapper.querySelector('.avatar-chip')?.parentElement || item.seatEl.firstElementChild;
+          if (item.seatEl.firstElementChild) {
+            item.seatEl.firstElementChild.classList.remove('opacity-0');
+            item.seatEl.firstElementChild.classList.add('opacity-100');
+          }
+        });
+
+        // Staggered pop-up of Small Talk table tents
+        currentAssignments.forEach((_, idx) => {
+          setTimeout(() => {
+            const promptCard = document.getElementById(`table-prompt-${idx}`);
+            if (promptCard) {
+              promptCard.classList.remove('opacity-0');
+              promptCard.classList.add('prompt-pop');
+            }
+          }, idx * 90);
+        });
+
+        isAnimating = false;
+        startBtn.disabled = false;
+        startBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      }, 900);
+    }
+
+    function resetToElevator() {
+      if (isAnimating) return;
+      isBreakActive = false;
+      currentAssignments = [];
+      stopTimer();
+      renderLobby(false);
+      renderEmptyTables();
+      document.getElementById('statusBadge').textContent = "Ready for Coffee Break";
+      document.getElementById('statusBadge').className = "text-xs font-semibold text-stone-500";
+      playChime('pop');
+      showToast("Back to Desk", "All employees returned to the office lobby.", "🏢");
+    }
+
+    function rerollSingleTableTopic(groupIndex) {
+      if (!currentAssignments[groupIndex]) return;
+      const currentQ = currentAssignments[groupIndex].prompt.q;
+      const candidates = prompts.filter(p => p.q !== currentQ);
+      const nextPrompt = candidates.length > 0
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : prompts[0];
+
+      currentAssignments[groupIndex].prompt = nextPrompt;
+      playChime('pop');
+
+      const promptEl = document.getElementById(`table-prompt-${groupIndex}`);
+      if (promptEl) {
+        promptEl.classList.remove('prompt-pop');
+        void promptEl.offsetWidth; // trigger reflow
+        promptEl.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-amber-500 text-stone-950 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+              <i class="fa-solid fa-comments text-sm"></i>
+            </div>
+            <div class="flex-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 mb-0.5">
+                Small Talk Topic
+              </div>
+              <p class="font-extrabold text-stone-900 text-sm sm:text-base leading-snug">
+                "${escapeHtml(nextPrompt.q)}"
+              </p>
+              <p class="text-xs font-medium text-stone-600 mt-1.5 bg-white/80 px-2.5 py-1 rounded-lg border border-amber-200/80 inline-block">
+                💡 ${escapeHtml(nextPrompt.hint)}
+              </p>
+            </div>
+          </div>
+        `;
+        promptEl.classList.add('prompt-pop');
+      }
+    }
+
+    // ==========================================
+    // 5. BREAK COUNTDOWN TIMER
+    // ==========================================
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      display.textContent = formatTime(timerSeconds);
+      if (timerSeconds <= 15 && timerSeconds > 0) {
+        display.classList.add('text-rose-400');
+      } else {
+        display.classList.remove('text-rose-400');
+      }
+    }
+
+    function setTimerMinutes(mins) {
+      stopTimer();
+      timerSeconds = mins * 60;
+      updateTimerUI();
+      showToast("Break Timer Set", `Timer set to ${mins} minutes.`, "⏱️");
+    }
+
+    function toggleTimer() {
+      if (isTimerRunning) {
+        stopTimer();
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 180;
+        isTimerRunning = true;
+        document.getElementById('timerToggleBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerUI();
+          if (timerSeconds <= 0) {
+            stopTimer();
+            playChime('end');
+            showToast("Coffee Break Over!", "Time to wrap up your small talk and return to work!", "🔔");
+          }
+        }, 1000);
+      }
+    }
+
+    function stopTimer() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerToggleBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+    }
+
+    // ==========================================
+    // 6. SETUP MODAL (ROSTER & PROMPTS EDITOR)
+    // ==========================================
+    function toggleSetupModal(show) {
+      const modal = document.getElementById('setupModal');
+      if (show) {
+        document.getElementById('studentInput').value = students.join('\n');
+        document.getElementById('promptsInput').value = prompts
+          .map(p => `${p.q} | ${p.hint.replace(/^Starter:\s*/i, '')}`)
+          .join('\n');
+        updateModalStudentCount();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function updateModalStudentCount() {
+      const lines = document.getElementById('studentInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+      document.getElementById('modalStudentCount').textContent = `${lines.length} student${lines.length === 1 ? '' : 's'}`;
+    }
+
+    document.getElementById('studentInput').addEventListener('input', updateModalStudentCount);
+
+    function clearStudents() {
+      document.getElementById('studentInput').value = '';
+      updateModalStudentCount();
+    }
+
+    function loadSampleStudents() {
+      document.getElementById('studentInput').value = SAMPLE_STUDENTS.join('\n');
+      updateModalStudentCount();
+    }
+
+    function resetDefaultPrompts() {
+      document.getElementById('promptsInput').value = DEFAULT_PROMPTS
+        .map(p => `${p.q} | ${p.hint.replace(/^Starter:\s*/i, '')}`)
+        .join('\n');
+    }
+
+    function saveSetupAndClose() {
+      const rawStudents = document.getElementById('studentInput').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      // Deduplicate names gently if identical
+      const uniqueStudents = [];
+      const seen = new Set();
+      rawStudents.forEach(name => {
+        let finalName = name;
+        let counter = 2;
+        while (seen.has(finalName.toLowerCase())) {
+          finalName = `${name} ${counter++}`;
+        }
+        seen.add(finalName.toLowerCase());
+        uniqueStudents.push(finalName);
+      });
+
+      const rawPrompts = document.getElementById('promptsInput').value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const parts = line.split('|');
+          const q = parts[0].trim();
+          const hintText = parts[1] ? parts[1].trim() : "Share your answer with your coworker!";
+          return {
+            q,
+            hint: hintText.toLowerCase().startsWith('starter:') ? hintText : `Starter: ${hintText}`
+          };
+        });
+
+      students = uniqueStudents;
+      prompts = rawPrompts.length > 0 ? rawPrompts : [...DEFAULT_PROMPTS];
+
+      isBreakActive = false;
+      currentAssignments = [];
+      renderLobby(false);
+      renderEmptyTables();
+      toggleSetupModal(false);
+      showToast("Roster Updated", `${students.length} employees & ${prompts.length} topics ready!`, "✅");
+    }
+
+    // ==========================================
+    // 7. UTILITIES & INIT
+    // ==========================================
+    let toastTimeout = null;
+    function showToast(title, message, icon = "☕") {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.onload = function () {
+      renderLobby(false);
+      renderEmptyTables();
+      updateTimerUI();
+    };
+  </script>
+</body>
+</html>
